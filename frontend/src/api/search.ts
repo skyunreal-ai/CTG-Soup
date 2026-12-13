@@ -1,14 +1,14 @@
 import http from './http'
 import type { PageResult, SearchPost, SearchSoup, SearchUser } from '@/types'
 
-function params(query: string, page: number, pageSize: number, trackEgg: boolean) {
-  return { q: query, page, page_size: pageSize, track_egg: trackEgg }
+function params(query: string, page: number, pageSize: number, trackEgg: boolean, field = 'all') {
+  return { q: query, field, page, page_size: pageSize, track_egg: trackEgg }
 }
 
 export const searchApi = {
-  users(query: string, page = 1, pageSize = 20, trackEgg = false) {
+  users(query: string, page = 1, pageSize = 20, trackEgg = false, field: 'all' | 'uid' | 'nickname' | 'username' = 'all') {
     return http.get<PageResult<SearchUser>>('/search/users', {
-      params: params(query, page, pageSize, trackEgg),
+      params: params(query, page, pageSize, trackEgg, field),
     })
   },
 

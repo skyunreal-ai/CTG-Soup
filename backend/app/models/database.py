@@ -18,7 +18,7 @@ from app.models.models import (
     Favorite, FavoriteTargetType,
     Follow, Blacklist,
     Competition, CompetitionEntry, CompetitionScoreType, CompetitionStatus,
-    Achievement, Title, UserAchievement, AchievementConditionType,
+    Achievement, Title, UserAchievement, TitleAward, AchievementConditionType,
     DirectConversation, PrivateMessage, Notification, NotificationType, Mention, MentionTargetType,
     SystemMessage, SystemMessageRecipient, MessageAttachment,
     EmailCampaign, EmailCampaignAttachment, EmailCampaignCategory,
@@ -103,6 +103,7 @@ __all__ = [
     "AchievementDefinition",
     "Title",
     "UserAchievement",
+    "TitleAward",
     "AchievementConditionType",
     # 消息系统
     "DirectConversation",

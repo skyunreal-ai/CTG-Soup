@@ -64,9 +64,15 @@ def init_db() -> None:
     # Bring pre-existing tables up to the fields used by current models.
     from app.migrations.competition_judging import ensure_competition_judging_schema
     from app.migrations.hall_of_fame import ensure_hall_of_fame_schema
+    from app.migrations.user_titles import ensure_user_title_schema
+    from app.migrations.title_rewards import ensure_title_reward_schema
+    from app.migrations.signin_coins import ensure_signin_coin_schema
 
     ensure_competition_judging_schema(engine)
     ensure_hall_of_fame_schema(engine)
+    ensure_user_title_schema(engine)
+    ensure_title_reward_schema(engine)
+    ensure_signin_coin_schema(engine)
 
 
 def get_session() -> Generator[Session, None, None]:

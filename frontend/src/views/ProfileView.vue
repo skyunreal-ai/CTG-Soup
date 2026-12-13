@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import http from '@/api/http'
 import { profileApi } from '@/api/profile'
 import { useAuthStore } from '@/stores/auth'
 import { extractApiError } from '@/utils/auth'
 import { parseUtcDateTime } from '@/utils/datetime'
 import { competitionBorderStyle } from '@/utils/competitionBorder'
-import type { ProfileSoupSummary, PublicProfile } from '@/types'
+import type { ProfileSoupSummary, PublicProfile, TitleInfo } from '@/types'
 import { ArrowDownIcon, ArrowUpIcon, FlagIcon } from '@heroicons/vue/24/outline'
 import SigninControl from '@/components/SigninControl.vue'
 import LevelBadge from '@/components/LevelBadge.vue'
+import TitleBadge from '@/components/TitleBadge.vue'
 import ReportDialog from '@/components/ReportDialog.vue'
 import ProfileCollectionsSection from '@/components/ProfileCollectionsSection.vue'
 import LinkifiedText from '@/components/LinkifiedText.vue'
@@ -25,9 +27,19 @@ const page = ref(1)
 const editingFeatured = ref(false)
 const featuredIds = ref<number[]>([])
 const reportOpen = ref(false)
+const earnedTitles = ref<TitleInfo[]>([])
 
 const uid = computed(() => Number(route.params.uid))
 const isSelf = computed(() => profile.value?.relation.is_self === true)
+
+async function loadTitles() {
+  try {
+    const { data } = await http.get(`/users/${uid.value}/titles`)
+    earnedTitles.value = data.awarded || []
+  } catch {
+    earnedTitles.value = []
+  }
+}
 const levelPercent = computed(() => {
   const user = profile.value?.user
   if (!user || user.next_level_start === null) return 100
@@ -141,6 +153,7 @@ watch(
     page.value = 1
     editingFeatured.value = false
     void loadProfile(1)
+    void loadTitles()
   },
   { immediate: true },
 )
@@ -165,7 +178,10 @@ watch(
             {{ profile.user.nickname.slice(0, 1) }}
           </div>
           <div class="min-w-0">
-            <h1 class="break-words text-2xl font-bold">{{ profile.user.nickname }}</h1>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="break-words text-2xl font-bold">{{ profile.user.nickname }}</h1>
+              <TitleBadge v-if="profile.user.title" :title="profile.user.title" />
+            </div>
             <p class="break-words text-sm text-slate-500">@{{ profile.user.username }} · UID {{ profile.user.uid }}</p>
             <p class="mt-1 text-xs text-slate-500">注册于 {{ profile.user.registration_date }}</p>
             <div class="mt-2 flex items-center gap-3 text-sm">
@@ -193,6 +209,20 @@ watch(
         </div>
         </header>
       </div>
+
+      <section class="border-b border-slate-200 py-6 dark:border-neutral-800">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">称号墙 <span class="ml-1 text-sm font-normal text-slate-400">{{ earnedTitles.length }}</span></h2>
+          <div class="flex items-center gap-3">
+            <router-link :to="`/profile/${uid}/titles`" class="text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400">查看全部称号 →</router-link>
+            <router-link v-if="isSelf" to="/titles" class="text-sm font-semibold text-slate-500 hover:underline dark:text-slate-400">管理</router-link>
+          </div>
+        </div>
+        <div v-if="earnedTitles.length" class="mt-3 flex flex-wrap gap-2">
+          <TitleBadge v-for="item in earnedTitles" :key="item.id" :title="item" />
+        </div>
+        <p v-else class="mt-2 text-sm text-slate-500">还没有获得称号。</p>
+      </section>
 
       <p v-if="profile.user.bio" class="max-w-3xl break-words whitespace-pre-wrap py-6 text-slate-700 dark:text-slate-300"><LinkifiedText :text="profile.user.bio" /></p>
       <p v-else class="py-6 text-sm text-slate-500">暂无个人简介</p>

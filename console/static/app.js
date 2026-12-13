@@ -228,7 +228,7 @@ function switchTab(tab) {
   const render = {
     overview: renderOverview, deploy: renderDeploy, services: renderServices,
     files: () => renderFiles(state.path), config: renderConfig,
-    logs: renderLogs, db: renderDB, security: renderSecurity, ltda: renderLtda, update: renderUpdate,
+    logs: renderLogs, db: renderDB, security: renderSecurity, ltda: renderLtda, titles: renderTitles, update: renderUpdate,
   }[tab];
   if (!render) { view.innerHTML = '<div class="card"><b>页面模块加载失败</b><p class="muted">请刷新页面重试</p></div>'; return; }
   render().catch(e => { view.innerHTML = `<div class="card"><b>加载失败</b><p class="muted">${esc(e.message)}</p></div>`; });
@@ -832,4 +832,33 @@ window.addEventListener('unhandledrejection', (ev) => {
 (async () => {
   try { await boot(); }
   catch (e) { showLogin(); const m = $('#login-msg'); if (m) m.textContent = '启动失败：' + ((e && e.message) || e); }
-})();
+})();// ---------------------------------------------------------------- 称号
+
+async function renderTitles() {
+  const view = $('#view');
+  const data = await api('/api/titles');
+  const items = data.catalog || [];
+  const level = items.filter(i => i.kind === 'level');
+  const ach = items.filter(i => i.kind === 'achievement');
+  const hidden = items.filter(i => i.visibility !== 'public');
+  const card = item => `
+    <div class="card" style="padding:14px">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div><span style="font-size:20px">${esc(item.icon)}</span>
+          <b style="margin-left:6px">${esc(item.name)}</b>
+          ${item.visibility !== 'public' ? pill('隐藏', 'warn') : ''}
+        </div>
+        <span class="pill">${item.awarded_count || 0} 人</span>
+      </div>
+      <p class="muted small" style="margin:8px 0 2px">${esc(item.description || '')}</p>
+      <p class="muted small">条件：${esc(item.condition || item.requirement || '-')} · ${esc(item.id)}</p>
+    </div>`;
+  view.innerHTML = `
+    <div class="grid three">
+      <div class="card"><h3>称号总数</h3><p style="font-size:28px;font-weight:800">${data.total || items.length}</p><p class="muted small">等级 ${level.length} · 成就 ${ach.length}</p></div>
+      <div class="card"><h3>隐藏成就</h3><p style="font-size:28px;font-weight:800">${data.hidden || hidden.length}</p><p class="muted small">仅 Root / 控制台可见，普通用户不可见</p></div>
+      <div class="card"><h3>累计发放</h3><p style="font-size:28px;font-weight:800">${data.awards || 0}</p><p class="muted small">含历史补发记录</p></div>
+    </div>
+    <div class="card"><h3>等级称号</h3><div class="grid three">${level.map(card).join('')}</div></div>
+    <div class="card"><h3>成就称号</h3><p class="muted small">公开成就展示条件；隐藏成就不对普通用户展示，达成后才在其称号墙揭晓。</p><div class="grid three">${ach.map(card).join('')}</div></div>`;
+}

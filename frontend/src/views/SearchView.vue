@@ -19,6 +19,7 @@ const route = useRoute()
 const router = useRouter()
 const query = ref('')
 const mode = ref<SearchMode>('all')
+const userField = ref<'all' | 'uid' | 'nickname' | 'username'>('all')
 const searched = ref(false)
 const requestVersion = ref(0)
 
@@ -46,7 +47,7 @@ const hasErrors = computed(() =>
 
 function requestKind(kind: SearchKind, value: string, trackEgg = false): Promise<SearchItem[]> {
   if (kind === 'users') {
-    return searchApi.users(value, 1, 20, trackEgg).then((response) => response.data.items)
+    return searchApi.users(value, 1, 20, trackEgg, userField.value).then((response) => response.data.items)
   }
   if (kind === 'posts') {
     return searchApi.posts(value, 1, 20, trackEgg).then((response) => response.data.items)
@@ -136,9 +137,15 @@ watch(
           <input
             v-model="query"
             class="form-control flex-1"
-            placeholder="搜索海龟汤、帖子或用户…"
+            placeholder="搜索海龟汤、帖子，或用户 UID / 昵称…"
             aria-label="搜索关键词"
           >
+          <select v-if="mode === 'users'" v-model="userField" class="form-control sm:w-36" aria-label="用户查找方式">
+            <option value="all">UID / 昵称</option>
+            <option value="uid">仅 UID</option>
+            <option value="nickname">仅昵称</option>
+            <option value="username">仅用户名</option>
+          </select>
           <select v-model="mode" class="form-control sm:w-44" aria-label="搜索分类">
             <option value="all">全部</option>
             <option value="turtle-soups">海龟汤</option>

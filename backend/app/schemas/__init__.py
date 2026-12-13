@@ -58,6 +58,7 @@ class UserResponse(UserBase):
     role: UserRole
     status: UserStatus
     avatar_url: Optional[str] = None
+    title: Optional[dict] = None
     avatar_asset_id: Optional[int] = None
     profile_background_asset_id: Optional[int] = None
     profile_background_url: Optional[str] = None

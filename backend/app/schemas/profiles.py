@@ -11,6 +11,7 @@ class PublicProfileUser(BaseModel):
     username: str
     nickname: str
     avatar_url: str | None = None
+    title: dict | None = None
     profile_background_url: str | None = None
     bio: str | None = None
     role: UserRole

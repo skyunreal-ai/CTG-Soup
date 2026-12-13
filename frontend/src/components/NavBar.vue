@@ -65,6 +65,14 @@
                     <span>个人主页</span>
                   </router-link>
                   <router-link
+                    :to="`/titles`"
+                    class="flex items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition hover:bg-white/50 dark:text-slate-300 dark:hover:bg-white/10"
+                    @click="showUserMenu = false"
+                  >
+                    <SparklesIcon class="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+                    <span>我的称号</span>
+                  </router-link>
+                  <router-link
                     to="/settings"
                     class="flex items-center gap-2.5 px-3 py-2 text-sm text-slate-700 transition hover:bg-white/50 dark:text-slate-300 dark:hover:bg-white/10"
                     @click="showUserMenu = false"
@@ -228,6 +236,7 @@
               </router-link>
               <template v-if="authStore.isAuthenticated">
                 <router-link :to="`/profile/${authStore.user?.uid}`" class="mobile-drawer-link" @click="closeMobileMenu"><UserCircleIcon class="h-5 w-5 shrink-0" aria-hidden="true" /><span>个人主页</span></router-link>
+                <router-link to="/titles" class="mobile-drawer-link" @click="closeMobileMenu"><SparklesIcon class="h-5 w-5 shrink-0" aria-hidden="true" /><span>我的称号</span></router-link>
                 <router-link to="/settings" class="mobile-drawer-link" :class="isActivePath('/settings') ? 'mobile-drawer-link-active' : ''" @click="closeMobileMenu"><Cog6ToothIcon class="h-5 w-5 shrink-0" aria-hidden="true" /><span>设置</span></router-link>
                 <div class="px-3 py-2"><SigninControl /></div>
               </template>

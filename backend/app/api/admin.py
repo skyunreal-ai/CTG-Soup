@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.models.database import get_db, User, Punishment, OperationLog, Report, Post, Comment, TurtleSoup, Soup, HallOfFameSettings, PermissionGroup, UserPermissionGroup, Tag, TagAlias, SoupTag, TagKind, TagStatus, Announcement, AnnouncementStatus, Competition, CompetitionScoreType, EmailCampaign, ReusableUserUid, NotificationType, ReportStatus
 from app.schemas import AdminUserUpdate, PunishmentCreate, PunishmentRevoke, PunishmentResponse, OperationLogResponse, ReportResponse, ReportCreate, ReportDecision, PageResponse, MessageResponse
 from app.api.auth import get_current_admin_user, get_current_root_user, get_current_user
-from app.models.database import UserRole, UserStatus, PunishmentType
+from app.models.database import UserRole, UserStatus, PunishmentType, TitleAward
 from app.core.enums import ActionType
 from app.services.governance_rules import can_manage_role
 from app.services.governance_rules import decide_report
@@ -33,6 +33,7 @@ from app.services.pending_accounts import delete_pending_account_dependencies, l
 from app.services.notification_dispatch import notify_user, notify_users
 from sqlmodel import select
 from app.services.hall_of_fame import evaluate_all, get_settings
+from app.services.titles import title_catalog
 
 router = APIRouter()
 router.include_router(system_message_admin_router, prefix="/system-messages")
@@ -1270,3 +1271,83 @@ async def list_operation_logs(
         "page_size": page_size,
         "total_pages": (total + page_size - 1) // page_size
     }
+
+
+# ---------------------------------------------------------------- 称号 / 纪念章发放
+
+class TitleGrantRequest(BaseModel):
+    uid: int
+    title_id: str
+
+
+def _manual_title(title_id: str) -> dict:
+    item = next((x for x in title_catalog() if x["id"] == title_id and x.get("grant") == "manual"), None)
+    if item is None:
+        raise HTTPException(status_code=404, detail="纪念章不存在或不可手动发放")
+    return item
+
+
+@router.get("/titles")
+def admin_title_list(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_admin_user),
+):
+    items = [x for x in title_catalog() if x.get("grant") == "manual"]
+    for item in items:
+        item["awarded_count"] = (
+            db.query(TitleAward).filter(TitleAward.title_id == item["id"]).count()
+        )
+    return {"items": items, "total": len(items)}
+
+
+@router.post("/titles/grant")
+def admin_grant_title(
+    payload: TitleGrantRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_admin_user),
+):
+    user = db.get(User, payload.uid)
+    if user is None:
+        raise HTTPException(status_code=404, detail="用户不存在")
+    item = _manual_title(payload.title_id)
+    exists = (
+        db.query(TitleAward)
+        .filter(TitleAward.user_uid == user.uid, TitleAward.title_id == item["id"])
+        .first()
+    )
+    if exists is not None:
+        raise HTTPException(status_code=400, detail="该用户已拥有这枚纪念章")
+    db.add(TitleAward(user_uid=user.uid, title_id=item["id"]))
+    notify_user(
+        db,
+        user,
+        NotificationType.ACHIEVEMENT,
+        f"获得称号「{item['name']}」",
+        f"{item['icon']} {item['name']}：{item['condition']}。可在称号中心佩戴。",
+        related_entity_type="title",
+        send_email=True,
+    )
+    db.commit()
+    return {"ok": True, "uid": user.uid, "title_id": item["id"], "name": item["name"]}
+
+
+@router.post("/titles/revoke")
+def admin_revoke_title(
+    payload: TitleGrantRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_admin_user),
+):
+    item = _manual_title(payload.title_id)
+    award = (
+        db.query(TitleAward)
+        .filter(TitleAward.user_uid == payload.uid, TitleAward.title_id == item["id"])
+        .first()
+    )
+    if award is None:
+        raise HTTPException(status_code=404, detail="该用户没有这枚纪念章")
+    db.delete(award)
+    user = db.get(User, payload.uid)
+    if user is not None and user.equipped_title == item["id"]:
+        user.equipped_title = None
+    db.commit()
+    return {"ok": True}

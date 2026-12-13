@@ -6,12 +6,36 @@ export interface ApiResponse<T = any> {
 }
 
 // 用户相关
+export interface TitleInfo {
+  id: string
+  kind: 'level' | 'achievement'
+  name: string
+  icon: string
+  color: string
+  description?: string
+  requirement?: string
+  unlocked?: boolean
+  progress?: number
+  target?: number
+  visibility?: 'public' | 'partial' | 'full'
+  hidden?: 'none' | 'partial' | 'full' | string
+  hint?: string
+  category?: string
+  category_label?: string
+  stat?: string
+  rarity?: 'common' | 'rare' | 'epic' | 'legendary'
+  exp_reward?: number
+  coin_reward?: number
+  claimed?: boolean
+}
+
 export interface User {
   uid: number
   username: string
   nickname: string
   email: string
   avatar_url?: string
+  title?: TitleInfo | null
   avatar_asset_id?: number | null
   profile_background_url?: string | null
   profile_background_asset_id?: number | null
@@ -94,6 +118,7 @@ export interface SoupAuthor {
   username: string
   nickname: string
   avatar_url?: string | null
+  title?: TitleInfo | null
   level?: number
   level_band?: string
   permission_groups?: string[]
@@ -670,6 +695,7 @@ export interface PublicProfileUser {
   username: string
   nickname: string
   avatar_url?: string | null
+  title?: TitleInfo | null
   profile_background_url?: string | null
   bio?: string | null
   role: 'user' | 'admin' | 'root'
@@ -727,6 +753,8 @@ export interface SigninStatus {
   consecutive_days: number
   experience_points: number
   experience_gained: number
+  coins: number
+  coins_gained: number
   level: number
   level_start: number
   next_level_start: number | null

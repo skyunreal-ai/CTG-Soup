@@ -176,7 +176,9 @@ class User(SQLModel, table=True):
         foreign_key="uploaded_assets.id",
     )
     bio: Optional[str] = None
+    equipped_title: Optional[str] = Field(default=None, max_length=64)
     points: int = Field(default=0)
+    coins: int = Field(default=0, ge=0)
     allow_bulk_email: bool = Field(default=True, index=True)
     theme_preference: ThemePreference = Field(
         default=ThemePreference.SYSTEM,
@@ -200,6 +202,11 @@ class User(SQLModel, table=True):
     )
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+    @property
+    def title(self) -> Optional[dict]:
+        from app.services.titles import title_payload
+        return title_payload(self.equipped_title)
 
     @property
     def profile_background_asset_id(self) -> Optional[int]:
@@ -646,6 +653,21 @@ class UserAchievement(SQLModel, table=True):
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)
 
+class TitleAward(SQLModel, table=True):
+    """One title actually granted to a user (level or achievement)."""
+
+    __tablename__ = "title_awards"
+    __table_args__ = (
+        UniqueConstraint("user_uid", "title_id", name="uq_title_awards_user_title"),
+    )
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    user_uid: int = Field(foreign_key="users.uid", index=True)
+    title_id: str = Field(max_length=64, index=True)
+    awarded_at: datetime = Field(default_factory=datetime.utcnow)
+    claimed_at: Optional[datetime] = Field(default=None)
+
+
 # ==================== 根用户站内信与私有附件 ====================
 class SystemMessage(SQLModel, table=True):
     __tablename__ = "system_messages"
@@ -920,6 +942,7 @@ class SigninRecord(SQLModel, table=True):
     user_uid: int = Field(foreign_key="users.uid", index=True)
     signin_day: date = Field(default_factory=date.today, index=True)
     points_earned: int = Field(default=10)
+    coins_earned: int = Field(default=0)
 
 
 # ==================== 问卷系统 ====================

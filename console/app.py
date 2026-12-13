@@ -897,6 +897,56 @@ async def db_query(request: Request):
     return {"ok": True, "output": (r.stdout or "").strip()[:200000], "readonly": readonly}
 
 
+# ---------------------------------------------------------------- 称号
+
+@app.get("/api/titles")
+def titles_overview(request: Request):
+    """称号目录（含隐藏成就）与发放统计，仅 Root 控制台可见。"""
+    require(request)
+    code = (
+        "import sys,json;"
+        "sys.path.insert(0,'/www/wwwroot/ctg/backend');"
+        "from app.services.titles import title_catalog;"
+        "print(json.dumps(title_catalog(), ensure_ascii=False))"
+    )
+    try:
+        r = subprocess.run(
+            ["/www/wwwroot/ctg/backend/venv/bin/python", "-c", code],
+            capture_output=True, text=True, timeout=30,
+        )
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"读取称号目录失败：{exc}")
+    if r.returncode != 0:
+        raise HTTPException(status_code=500, detail=(r.stderr or "读取称号目录失败")[:500])
+    try:
+        catalog = json.loads(r.stdout)
+    except json.JSONDecodeError:
+        raise HTTPException(status_code=500, detail="称号目录解析失败")
+
+    counts: dict[str, int] = {}
+    q = subprocess.run(
+        ["psql", "postgresql://ctg:ctg@127.0.0.1:5432/ctg", "-X", "-A", "-F", "\t",
+         "-c", "select title_id, count(*) from title_awards group by title_id"],
+        capture_output=True, text=True, timeout=30,
+    )
+    if q.returncode == 0:
+        for line in (q.stdout or "").splitlines():
+            parts = line.split("\t")
+            if len(parts) == 2 and parts[1].isdigit():
+                counts[parts[0]] = int(parts[1])
+
+    for item in catalog:
+        item["awarded_count"] = counts.get(item["id"], 0)
+    catalog.sort(key=lambda x: (0 if x.get("kind") == "level" else 1, x.get("target") or 0))
+    return {
+        "catalog": catalog,
+        "counts": counts,
+        "total": len(catalog),
+        "hidden": sum(1 for x in catalog if x.get("visibility") != "public"),
+        "awards": sum(counts.values()),
+    }
+
+
 # ---------------------------------------------------------------- 安全设置
 
 @app.get("/api/security")

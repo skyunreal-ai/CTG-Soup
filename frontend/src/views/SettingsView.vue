@@ -1,21 +1,24 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import http from '@/api/http'
 import { authApi } from '@/api/auth'
 import { uploadApi } from '@/api/upload'
+import { titlesApi } from '@/api/titles'
+import TitleBadge from '@/components/TitleBadge.vue'
 import { useAuthStore } from '@/stores/auth'
 import { extractApiError } from '@/utils/auth'
 import { applyTheme } from '@/utils/theme'
-import type { ThemePreference, UploadedAsset, User } from '@/types'
+import type { ThemePreference, TitleInfo, UploadedAsset, User } from '@/types'
 
-type SettingsTab = 'profile' | 'security' | 'notifications' | 'appearance'
+type SettingsTab = 'profile' | 'titles' | 'security' | 'notifications' | 'appearance'
 
 const router = useRouter()
 const auth = useAuthStore()
 const activeTab = ref<SettingsTab>('profile')
 const tabs: Array<{ id: SettingsTab; label: string }> = [
   { id: 'profile', label: '个人资料' },
+  { id: 'titles', label: '称号' },
   { id: 'security', label: '账户安全' },
   { id: 'notifications', label: '通知' },
   { id: 'appearance', label: '外观' },
@@ -36,6 +39,10 @@ const assets = ref<UploadedAsset[]>([])
 const allowBulkEmail = ref(true)
 const themePreference = ref<ThemePreference>('system')
 const busy = ref(false)
+const titles = ref<TitleInfo[]>([])
+const equippedTitleId = ref<string | null>(null)
+const titlesLoading = ref(false)
+const titlesError = ref('')
 const uploading = ref(false)
 const message = ref('')
 const error = ref('')
@@ -52,6 +59,45 @@ function populate(user: User | null) {
 }
 
 watch(() => auth.user, populate, { immediate: true })
+
+const titleGroups = computed(() => [
+  { kind: 'level', label: '等级称号', items: titles.value.filter(item => item.kind === 'level') },
+  { kind: 'achievement', label: '成就称号', items: titles.value.filter(item => item.kind === 'achievement') },
+])
+
+async function loadTitles() {
+  titlesLoading.value = true
+  titlesError.value = ''
+  try {
+    const { data } = await titlesApi.list()
+    titles.value = data.titles
+    equippedTitleId.value = data.equipped?.id ?? null
+  } catch (reason) {
+    titlesError.value = extractApiError(reason, '称号加载失败')
+  } finally {
+    titlesLoading.value = false
+  }
+}
+
+async function equipTitle(titleId: string | null) {
+  if (busy.value) return
+  busy.value = true
+  clearFeedback()
+  try {
+    const { data } = await titlesApi.equip(titleId)
+    equippedTitleId.value = data.equipped?.id ?? null
+    message.value = data.equipped ? `已佩戴「${data.equipped.name}」` : '已取消佩戴称号'
+    await auth.fetchCurrentUser()
+  } catch (reason) {
+    error.value = extractApiError(reason, '佩戴失败')
+  } finally {
+    busy.value = false
+  }
+}
+
+watch(activeTab, (tab) => {
+  if (tab === 'titles' && !titles.value.length) void loadTitles()
+})
 
 function clearFeedback() {
   message.value = ''
@@ -298,6 +344,42 @@ onMounted(async () => {
           </span>
         </label>
         <button class="btn-primary mt-5" :disabled="busy" @click="savePreferences({ allow_bulk_email: allowBulkEmail })">保存通知设置</button>
+      </section>
+
+      <section v-if="activeTab === 'titles'" class="py-7">
+        <h2 class="section-title">称号</h2>
+        <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">等级称号随等级自动解锁，成就称号达成条件后解锁。佩戴后会显示在个人主页和评论区。</p>
+        <router-link to="/titles" class="btn-primary mt-4 inline-flex">进入称号中心管理</router-link>
+        <p v-if="titlesError" class="mt-3 text-sm text-red-600">{{ titlesError }}</p>
+        <div v-if="titlesLoading" class="py-10 text-center text-sm text-slate-500">称号加载中…</div>
+        <template v-else>
+          <div v-for="group in titleGroups" :key="group.kind" class="mt-6">
+            <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">{{ group.label }}</h3>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+              <button
+                v-for="item in group.items"
+                :key="item.id"
+                type="button"
+                class="flex items-start gap-3 rounded-xl border p-3 text-left transition"
+                :class="[
+                  equippedTitleId === item.id ? 'border-blue-500 bg-blue-50/70 dark:bg-blue-950/30' : 'border-slate-200 dark:border-neutral-700',
+                  item.unlocked ? 'hover:border-blue-400' : 'cursor-not-allowed opacity-60',
+                ]"
+                :disabled="!item.unlocked || busy"
+                @click="equipTitle(item.id)"
+              >
+                <TitleBadge :title="item" />
+                <span class="min-w-0">
+                  <span class="block text-xs text-slate-500 dark:text-slate-400">{{ item.description }}</span>
+                  <span class="mt-1 block text-[11px]" :class="item.unlocked ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'">
+                    {{ equippedTitleId === item.id ? '已佩戴' : item.unlocked ? '点击佩戴' : item.target ? `进度 ${item.progress}/${item.target}` : '未解锁' }}
+                  </span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <button v-if="equippedTitleId" class="btn-secondary mt-5" type="button" :disabled="busy" @click="equipTitle(null)">取消佩戴</button>
+        </template>
       </section>
 
       <section v-if="activeTab === 'appearance'" class="py-7">

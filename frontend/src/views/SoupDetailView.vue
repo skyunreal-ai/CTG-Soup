@@ -145,6 +145,7 @@
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <router-link :to="`/profile/${item.author_uid}`" class="text-sm font-semibold hover:text-blue-600 hover:underline">{{ item.author?.nickname || item.author?.username || `用户 ${item.author_uid}` }}</router-link>
                   <LevelBadge :level="item.author?.level" :band="item.author?.level_band" compact />
+                  <TitleBadge v-if="item.author?.title" :title="item.author.title" compact />
                   <span v-if="soup && item.author_uid === soup.author_uid" class="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-semibold text-blue-600 dark:bg-blue-950/50 dark:text-blue-300">楼主</span>
                   <span class="text-[11px] text-slate-400">{{ index + 1 }} 楼 · {{ timeAgo(item.created_at) }}</span>
                 </div>
@@ -261,6 +262,7 @@ import ReportDialog from '@/components/ReportDialog.vue'
 import SoupRatingsDialog from '@/components/SoupRatingsDialog.vue'
 import MentionText from '@/components/MentionText.vue'
 import LevelBadge from '@/components/LevelBadge.vue'
+import TitleBadge from '@/components/TitleBadge.vue'
 import UserAvatar from '@/components/UserAvatar.vue'
 import LinkifiedText from '@/components/LinkifiedText.vue'
 import { extractApiError } from '@/utils/auth'

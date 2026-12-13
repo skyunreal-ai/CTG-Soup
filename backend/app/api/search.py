@@ -45,6 +45,7 @@ def _page_payload(items: list[dict], total: int, page: int, page_size: int) -> d
 def search_users(
     response: Response,
     q: str = Query(min_length=1, max_length=100),
+    field: str = Query("all"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     track_egg: bool = False,
@@ -53,10 +54,17 @@ def search_users(
 ):
     term = q.strip()
     _check_search_egg(db, current_user, response, term, track_egg)
-    filters = (
-        User.username.ilike(f"%{term}%")
-        | User.nickname.ilike(f"%{term}%")
-    )
+    like = f"%{term}%"
+    if field == "uid" and term.isdigit():
+        filters = User.uid == int(term)
+    elif field == "nickname":
+        filters = User.nickname.ilike(like)
+    elif field == "username":
+        filters = User.username.ilike(like)
+    else:
+        filters = User.username.ilike(like) | User.nickname.ilike(like)
+        if term.isdigit():
+            filters = filters | (User.uid == int(term))
     total = db.exec(
         select(func.count()).select_from(User).where(filters)
     ).one()
@@ -72,7 +80,6 @@ def search_users(
             uid=row.uid,
             username=row.username,
             nickname=row.nickname,
-            avatar_url=row.avatar_url,
             level=level_progress(row.points).level,
             level_band=level_band(level_progress(row.points).level),
             **user_display_fields(db, row),

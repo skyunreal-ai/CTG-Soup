@@ -1,3 +1,4 @@
+import secrets
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
@@ -38,6 +39,7 @@ from app.schemas.profiles import (
 from app.services.levels import level_band, level_progress
 from app.services import levels
 from app.services.competition_entries import competition_colors_for_soups
+from app.services.titles import awarded_titles, titles_for_user
 from app.schemas.levels import SigninStatusResponse
 from app.core.config import get_settings
 
@@ -208,6 +210,16 @@ async def get_me(current_user: User = Depends(get_current_active_user)):
     return current_user
 
 
+@router.get("/{uid}/titles")
+def user_titles(uid: int, db: Session = Depends(get_db)):
+    user = db.get(User, uid)
+    if not user:
+        raise HTTPException(status_code=404, detail="用户不存在")
+    awarded = awarded_titles(db, user)
+    catalog = titles_for_user(db, user)["titles"]
+    return {"awarded": awarded, "catalog": catalog, "count": len(awarded)}
+
+
 @router.get("/me/posts", response_model=PageResponse)
 async def get_my_posts(
     page: int = Query(1, ge=1),
@@ -349,7 +361,7 @@ async def get_my_collections(
     }
 
 
-def _signin_payload(user: User, business_day, signed_in: bool, gained: int) -> dict:
+def _signin_payload(user: User, business_day, signed_in: bool, gained: int, coins_gained: int = 0) -> dict:
     progress = level_progress(user.points)
     return {
         "signed_in": signed_in,
@@ -357,6 +369,8 @@ def _signin_payload(user: User, business_day, signed_in: bool, gained: int) -> d
         "consecutive_days": user.consecutive_signin_days,
         "experience_points": progress.experience_points,
         "experience_gained": gained,
+        "coins": user.coins,
+        "coins_gained": coins_gained,
         "level": progress.level,
         "level_start": progress.level_start,
         "next_level_start": progress.next_level_start,
@@ -378,6 +392,7 @@ async def get_signin_status(
         business_day,
         signed_in=record is not None,
         gained=record.points_earned if record else 0,
+        coins_gained=record.coins_earned if record else 0,
     )
 
 
@@ -411,13 +426,16 @@ async def daily_signin(
         locked_user.consecutive_signin_days = 1
 
     gained = levels.signin_reward(locked_user.consecutive_signin_days)
+    coins_gained = secrets.randbelow(10) + 1
     locked_user.points += gained
+    locked_user.coins += coins_gained
     locked_user.last_signin = levels.utc_now()
     db.add(
         SigninRecord(
             user_uid=locked_user.uid,
             signin_day=business_day,
             points_earned=gained,
+            coins_earned=coins_gained,
         )
     )
     try:
@@ -429,7 +447,7 @@ async def daily_signin(
             detail={"code": "ALREADY_SIGNED_IN", "message": "今天已经签到"},
         ) from exc
     db.refresh(locked_user)
-    return _signin_payload(locked_user, business_day, signed_in=True, gained=gained)
+    return _signin_payload(locked_user, business_day, signed_in=True, gained=gained, coins_gained=coins_gained)
 
 
 def _profile_soup_payload(
@@ -534,6 +552,7 @@ async def get_user_profile(
             "username": user.username,
             "nickname": user.nickname,
             "avatar_url": user.avatar_url,
+            "title": user.title,
             "profile_background_url": user.profile_background_url,
             "bio": user.bio,
             "role": user.role,

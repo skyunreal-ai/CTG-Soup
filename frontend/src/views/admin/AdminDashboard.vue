@@ -707,6 +707,7 @@ onUnmounted(stopUpdatePolling)
           <button v-for="tab in tabs" :key="tab.key" class="rounded-md px-3 py-2 text-sm font-medium" :class="activeTab === tab.key ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-neutral-900'" type="button" role="tab" :aria-selected="activeTab === tab.key" @click="activeTab = tab.key">
             {{ tab.label }}<span v-if="tab.count" class="ml-1.5 text-xs opacity-80">{{ tab.count }}</span>
           </button>
+          <router-link to="/admin/medals" class="rounded-md px-3 py-2 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/30">纪念章</router-link>
         </div>
 
         <p v-if="error" class="mb-4 break-words text-sm text-red-600">{{ error }}</p>

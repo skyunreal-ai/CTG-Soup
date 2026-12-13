@@ -160,6 +160,7 @@ class AuthorSummary(BaseModel):
     username: str
     nickname: str
     avatar_url: str | None = None
+    title: dict | None = None
     level: int = 0
     level_band: str = "black"
 

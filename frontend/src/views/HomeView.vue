@@ -511,6 +511,8 @@ function updateScenePeriod() {
 }
 
 onMounted(() => {
+  // 首次进入或从其它页面返回时，复位到 Banner 顶部
+  if (!window.location.hash) window.scrollTo(0, 0)
   updateScenePeriod()
   sceneClock = window.setInterval(updateScenePeriod, 60_000)
   void loadSolarTerms()

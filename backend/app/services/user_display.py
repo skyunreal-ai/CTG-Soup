@@ -3,6 +3,7 @@
 from sqlmodel import Session, select
 
 from app.models.database import PermissionGroup, User, UserPermissionGroup
+from app.services.titles import title_payload
 
 
 def permission_group_names(db: Session, user_uid: int) -> list[str]:
@@ -24,5 +25,6 @@ def user_display_fields(db: Session, user: User | None) -> dict:
     return {
         "role": user.role,
         "avatar_url": user.avatar_url,
+        "title": title_payload(user.equipped_title),
         "permission_groups": permission_group_names(db, user.uid),
     }

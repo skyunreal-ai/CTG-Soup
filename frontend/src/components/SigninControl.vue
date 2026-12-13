@@ -4,6 +4,7 @@ import { signinApi } from '@/api/signin'
 import { extractApiError } from '@/utils/auth'
 import type { SigninStatus } from '@/types'
 import LevelBadge from '@/components/LevelBadge.vue'
+import CoinIcon from '@/components/CoinIcon.vue'
 
 const status = ref<SigninStatus | null>(null)
 const loading = ref(false)
@@ -69,7 +70,8 @@ onUnmounted(() => {
             每日签到
           </p>
           <p class="truncate text-[11px] text-slate-400 dark:text-slate-500">
-            {{ status?.signed_in ? `今日已签 +${status.experience_gained}经验` : '连续签到 · 获取经验' }}
+            <template v-if="status?.signed_in">今日已签 +{{ status.experience_gained }}经验 · +<CoinIcon :size="11" class="inline-block align-[-1px]" />{{ status.coins_gained }}</template>
+            <template v-else>连续签到 · 随机 1–10 金币</template>
           </p>
         </div>
       </div>

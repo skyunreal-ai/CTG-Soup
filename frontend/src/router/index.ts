@@ -166,6 +166,18 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '个人主页' },
   },
   {
+    path: '/profile/:uid/titles',
+    name: 'UserTitles',
+    component: () => import('@/views/UserTitlesView.vue'),
+    meta: { title: '称号墙' },
+  },
+  {
+    path: '/titles',
+    name: 'MyTitles',
+    component: () => import('@/views/MyTitlesView.vue'),
+    meta: { title: '称号中心' },
+  },
+  {
     path: '/settings',
     name: 'Settings',
     component: () => import('@/views/SettingsView.vue'),
@@ -188,6 +200,12 @@ const routes: RouteRecordRaw[] = [
     name: 'BroadcastCenter',
     component: () => import('@/views/admin/BroadcastCenterView.vue'),
     meta: { title: '广播中心', requiresAuth: true, requiresRoot: true },
+  },
+  {
+    path: '/admin/medals',
+    name: 'AdminMedals',
+    component: () => import('@/views/admin/AdminMedalsView.vue'),
+    meta: { title: '纪念章发放', requiresAuth: true, requiresAdmin: true },
   },
   {
     path: '/admin',
@@ -236,6 +254,12 @@ const routes: RouteRecordRaw[] = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  scrollBehavior(to, _from, savedPosition) {
+    if (to.hash) return { el: to.hash, behavior: 'smooth' }
+    // 回到首页时始终从 Banner 顶部开始，避免沿用上一页的滚动位置
+    if (to.name === 'Home') return { top: 0 }
+    return savedPosition ?? { top: 0 }
+  },
 })
 
 // 路由守卫

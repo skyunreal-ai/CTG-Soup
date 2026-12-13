@@ -18,6 +18,7 @@ from app.schemas.soups import (
     SoupUpdate,
     TagResponse,
 )
+from app.services.titles import sync_after_action
 from app.services.soup_rules import validate_score
 from app.services.competition_entries import (
     competition_colors_for_soups,
@@ -565,6 +566,7 @@ def create_soup(
     evaluate_soup(db, soup)
     db.commit()
     db.refresh(soup)
+    sync_after_action(db, current_user)
     egg_candidates: list[tuple[int, str]] = []
     if has_five_turtle_soups(db, current_user.uid):
         egg_candidates.append((2, "five_turtle_soups"))
@@ -781,6 +783,7 @@ def create_comment(
         notify_comment_reply(db, current_user.uid, parent, {item.uid for item in mentions})
     db.commit()
     db.refresh(comment)
+    sync_after_action(db, current_user)
     safely_claim_and_attach(
         db,
         current_user,
@@ -856,6 +859,7 @@ def rate_soup(
     refresh_soup_competition_scores(db, soup)
     db.commit()
     db.refresh(soup)
+    sync_after_action(db, current_user)
     if response is not None and has_rated_all_public_soups(db, current_user.uid):
         safely_claim_and_attach(
             db,
