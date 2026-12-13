@@ -118,8 +118,7 @@
           </div>
 
           <div v-if="auth.isAuthenticated" class="mt-4 flex items-start gap-3">
-            <img v-if="auth.user?.avatar_url" :src="auth.user.avatar_url" alt="" class="h-9 w-9 shrink-0 rounded-full object-cover">
-            <div v-else class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 text-sm font-semibold text-white">{{ avatarText(auth.user?.nickname || auth.user?.username) }}</div>
+            <UserAvatar :src="auth.user?.avatar_url" :name="auth.user?.nickname || auth.user?.username" :size="36" />
             <div class="min-w-0 flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 transition focus-within:border-blue-400 dark:border-neutral-700 dark:bg-neutral-800/60">
               <textarea v-model="commentText" rows="3" maxlength="2000" class="w-full resize-none bg-transparent px-4 pt-3 text-sm leading-6 outline-none placeholder:text-slate-400" placeholder="说点什么… 支持 @用户名 提到对方" aria-label="评论内容" @keydown.ctrl.enter.prevent="submitComment" @keydown.meta.enter.prevent="submitComment"></textarea>
               <div class="flex items-center justify-between gap-3 px-3 pb-2">
@@ -140,8 +139,7 @@
           <div v-else class="mt-5 space-y-5">
             <article v-for="(item, index) in sortedComments" :id="`comment-${item.id}`" :key="item.id" class="flex gap-3">
               <router-link :to="`/profile/${item.author_uid}`" class="shrink-0">
-                <img v-if="item.author?.avatar_url" :src="item.author.avatar_url" alt="" class="h-9 w-9 rounded-full object-cover">
-                <span v-else class="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-slate-500 to-slate-700 text-sm font-semibold text-white">{{ avatarText(item.author?.nickname || item.author?.username) }}</span>
+                <UserAvatar :src="item.author?.avatar_url" :name="item.author?.nickname || item.author?.username" :size="36" />
               </router-link>
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -162,8 +160,7 @@
 
                 <div v-if="item.replies?.length" class="mt-3 space-y-3 border-l-2 border-slate-200 pl-3 dark:border-neutral-700">
                   <div v-for="reply in item.replies" :id="`comment-${reply.id}`" :key="reply.id" class="flex gap-2">
-                    <img v-if="reply.author?.avatar_url" :src="reply.author.avatar_url" alt="" class="h-6 w-6 shrink-0 rounded-full object-cover">
-                    <span v-else class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-300 text-[10px] font-semibold text-slate-700 dark:bg-neutral-700 dark:text-slate-200">{{ avatarText(reply.author?.nickname || reply.author?.username) }}</span>
+                    <UserAvatar :src="reply.author?.avatar_url" :name="reply.author?.nickname || reply.author?.username" :size="24" />
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
                         <router-link :to="`/profile/${reply.author_uid}`" class="font-semibold hover:text-blue-600">{{ reply.author?.nickname || reply.author?.username || `用户 ${reply.author_uid}` }}</router-link>
@@ -264,6 +261,7 @@ import ReportDialog from '@/components/ReportDialog.vue'
 import SoupRatingsDialog from '@/components/SoupRatingsDialog.vue'
 import MentionText from '@/components/MentionText.vue'
 import LevelBadge from '@/components/LevelBadge.vue'
+import UserAvatar from '@/components/UserAvatar.vue'
 import LinkifiedText from '@/components/LinkifiedText.vue'
 import { extractApiError } from '@/utils/auth'
 import { useAuthStore } from '@/stores/auth'
@@ -455,9 +453,6 @@ const sortedComments = computed(() => {
   }
   return list
 })
-function avatarText(name?: string | null) {
-  return (name || '?').trim().slice(0, 1).toUpperCase()
-}
 function timeAgo(value: string) {
   const diff = Date.now() - new Date(value).getTime()
   if (diff < 60_000) return '刚刚'

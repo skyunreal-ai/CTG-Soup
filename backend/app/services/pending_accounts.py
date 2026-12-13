@@ -30,31 +30,31 @@ def lock_uid_allocation(db: Session) -> None:
 
 
 def allocate_user_uid(db: Session) -> int:
-    """Advance the normal allocation and prefer the smallest released UID."""
+    """Return the smallest free UID, so holes left by deleted accounts get reused."""
     lock_uid_allocation(db)
     allocator = db.exec(
         select(UserUidAllocator)
         .where(UserUidAllocator.id == 1)
         .with_for_update()
     ).first()
-    max_uid = db.exec(select(func.max(User.uid))).one() or 0
+    used = {row for row in db.exec(select(User.uid)).all()}
+    max_uid = max(used) if used else 0
     if allocator is None:
         allocator = UserUidAllocator(id=1, next_uid=max_uid + 1)
         db.add(allocator)
         db.flush()
 
-    normal_uid = max(allocator.next_uid, max_uid + 1)
-    allocator.next_uid = normal_uid + 1
-    released = db.exec(
-        select(ReusableUserUid)
-        .order_by(ReusableUserUid.uid)
-        .with_for_update()
-    ).first()
-    if released is None:
-        return normal_uid
+    uid = 2
+    while uid in used:
+        uid += 1
 
-    uid = released.uid
-    db.delete(released)
+    if uid > max_uid:
+        # 全新号段：保持分配器单调，便于排查
+        allocator.next_uid = uid + 1
+    else:
+        # 复用空洞：释放记录已无意义，顺手清掉
+        db.exec(delete(ReusableUserUid).where(ReusableUserUid.uid == uid))
+        allocator.next_uid = max(allocator.next_uid, max_uid + 1)
     return uid
 
 

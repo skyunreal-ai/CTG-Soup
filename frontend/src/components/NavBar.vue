@@ -221,6 +221,13 @@
 
             <section class="mobile-drawer-section">
               <h2 class="mobile-drawer-heading">账号</h2>
+              <router-link v-if="authStore.isAuthenticated" :to="`/profile/${authStore.user?.uid}`" class="drawer-user-card" @click="closeMobileMenu">
+                <UserAvatar :src="authStore.user?.avatar_url" :name="authStore.user?.nickname || authStore.user?.username" :size="42" />
+                <span class="min-w-0">
+                  <span class="block truncate text-sm font-bold text-slate-900 dark:text-white">{{ authStore.user?.nickname || authStore.user?.username }}</span>
+                  <span class="block truncate text-xs text-slate-500">@{{ authStore.user?.username }} · 查看主页</span>
+                </span>
+              </router-link>
               <template v-if="authStore.isAuthenticated">
                 <router-link :to="`/profile/${authStore.user?.uid}`" class="mobile-drawer-link" @click="closeMobileMenu"><UserCircleIcon class="h-5 w-5 shrink-0" aria-hidden="true" /><span>个人主页</span></router-link>
                 <router-link to="/settings" class="mobile-drawer-link" :class="isActivePath('/settings') ? 'mobile-drawer-link-active' : ''" @click="closeMobileMenu"><Cog6ToothIcon class="h-5 w-5 shrink-0" aria-hidden="true" /><span>设置</span></router-link>
@@ -266,6 +273,7 @@ import {
   XMarkIcon,
 } from '@heroicons/vue/24/outline'
 import { useAuthStore } from '@/stores/auth'
+import UserAvatar from '@/components/UserAvatar.vue'
 import { useChatStore } from '@/stores/chat'
 import { useUnreadStore } from '@/stores/unread'
 import { applyTheme } from '@/utils/theme'
@@ -519,5 +527,23 @@ onUnmounted(() => {
 
 :global(.dark .drawer-search-input) {
   color: rgb(248 250 252);
+}
+</style>
+
+<style scoped>
+.drawer-user-card {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: .15rem 0 .5rem;
+  padding: .6rem .7rem;
+  border-radius: .9rem;
+  border: 1px solid color-mix(in srgb, var(--border, #e2e8f0) 70%, transparent);
+  background: color-mix(in srgb, var(--surface, #fff) 55%, transparent);
+}
+.drawer-user-card:hover { border-color: color-mix(in srgb, #3b82f6 35%, transparent); }
+:global(.dark) .drawer-user-card {
+  background: rgba(255, 255, 255, .05);
+  border-color: rgba(148, 163, 184, .22);
 }
 </style>

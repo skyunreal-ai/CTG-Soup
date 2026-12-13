@@ -1,0 +1,7 @@
+fastapi>=0.110
+uvicorn>=0.27
+bcrypt>=4.1
+pyotp>=2.9
+qrcode[pil]>=7.4
+pillow>=10.0
+python-multipart>=0.0.9

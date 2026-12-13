@@ -159,6 +159,7 @@ class AuthorSummary(BaseModel):
     uid: int
     username: str
     nickname: str
+    avatar_url: str | None = None
     level: int = 0
     level_band: str = "black"
 

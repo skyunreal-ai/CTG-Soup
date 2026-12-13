@@ -23,5 +23,6 @@ def user_display_fields(db: Session, user: User | None) -> dict:
         return {"role": "user", "permission_groups": []}
     return {
         "role": user.role,
+        "avatar_url": user.avatar_url,
         "permission_groups": permission_group_names(db, user.uid),
     }

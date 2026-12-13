@@ -1,0 +1,18 @@
+[Unit]
+Description=CTG Admin Panel (9999)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/www/wwwroot/panel9999
+Environment=PATH=/root/.nvm/versions/node/v22.23.3/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/www/wwwroot/panel9999/venv/bin/uvicorn app:app --host 0.0.0.0 --port 9999 --ssl-keyfile /www/wwwroot/panel9999/certs/panel.key --ssl-certfile /www/wwwroot/panel9999/certs/panel.crt --no-access-log
+Restart=always
+RestartSec=3
+LimitNOFILE=8192
+NoNewPrivileges=false
+
+[Install]
+WantedBy=multi-user.target
