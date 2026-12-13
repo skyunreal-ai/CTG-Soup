@@ -30,7 +30,7 @@
       <div class="banner-vignette absolute inset-0 pointer-events-none z-[2]"></div>
 
       <!-- Content -->
-      <div class="banner-content pointer-events-none relative z-10 mx-auto flex h-full max-w-7xl items-center justify-center px-5 sm:px-8 lg:px-10" :style="copyStyle">
+      <div class="banner-content pointer-events-none absolute inset-0 z-10 mx-auto flex max-w-7xl items-center justify-center px-5 sm:px-8 lg:px-10" :style="copyStyle">
         <div class="banner-copy max-w-2xl text-center">
           <p v-if="accountStatus" class="mb-4 w-fit rounded-full border px-3 py-1 text-xs font-bold" :class="accountStatus.className">{{ accountStatus.label }}</p>
           <p class="banner-kicker mb-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.25em] text-white/90 drop-shadow-lg justify-center">

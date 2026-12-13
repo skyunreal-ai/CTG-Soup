@@ -50,9 +50,7 @@
                 title="账号菜单"
                 @click="showUserMenu = !showUserMenu"
               >
-                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-sky-500 font-semibold text-white shadow-inner">
-                  {{ userInitial }}
-                </span>
+                <UserAvatar :src="authStore.user?.avatar_url" :name="authStore.user?.nickname || authStore.user?.username" :size="32" />
               </button>
               <transition name="fade">
                 <div v-if="showUserMenu" class="absolute right-0 mt-2 w-72 rounded-2xl border border-slate-200 bg-white/80 p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_12px_32px rgba(15,23,42,0.12)] backdrop-blur-xl dark:border-neutral-700 dark:bg-neutral-900/80 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_12px_32px rgba(0,0,0,0.4)]">
@@ -163,7 +161,7 @@
 
           <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
             <div v-if="authStore.isAuthenticated" class="glass-card mt-4 flex items-center gap-3 p-3">
-              <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-600 font-bold text-white">{{ userInitial }}</span>
+              <UserAvatar :src="authStore.user?.avatar_url" :name="authStore.user?.nickname || authStore.user?.username" :size="44" />
               <div class="min-w-0">
                 <strong class="block truncate text-sm text-slate-900 dark:text-white">{{ authStore.user?.nickname }}</strong>
                 <span class="block truncate text-xs text-slate-500">@{{ authStore.user?.username }} · UID {{ authStore.user?.uid }}</span>
@@ -247,7 +245,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeftOnRectangleIcon,
@@ -304,8 +302,6 @@ const browseLinks = [
   { path: '/competitions', label: '比赛', icon: SparklesIcon },
   { path: '/ltda', label: 'LTDA', icon: BookOpenIcon },
 ]
-
-const userInitial = computed(() => Array.from(authStore.user?.nickname || '')[0]?.toUpperCase() || 'U')
 
 function isActivePath(path: string) {
   return path === '/' ? route.path === '/' : route.path === path || route.path.startsWith(`${path}/`)
