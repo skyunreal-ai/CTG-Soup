@@ -24,6 +24,25 @@
         </div>
       </header>
 
+      <section v-if="ltdaRecommend.length" class="surface-card mt-6 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="flex items-center gap-2 text-base font-black">
+            <span class="rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-black tracking-widest text-white dark:bg-white dark:text-slate-900">LTDA</span>
+            小乌龟侦探社 · 推荐汤
+          </h2>
+          <router-link to="/ltda" class="text-xs font-bold text-blue-600 hover:underline dark:text-blue-400">查看全部 →</router-link>
+        </div>
+        <div class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <router-link v-for="item in ltdaRecommend" :key="item.slug" :to="`/ltda/${item.slug}`" class="group rounded-xl border border-slate-200/70 bg-white/60 p-3 transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md dark:border-slate-700/70 dark:bg-slate-900/50">
+            <p class="line-clamp-2 text-sm font-bold text-slate-800 group-hover:text-blue-600 dark:text-slate-100 dark:group-hover:text-blue-400">{{ item.title }}</p>
+            <p class="mt-1 flex items-center justify-between text-xs text-slate-500">
+              <span class="truncate">{{ item.author || '佚名' }}</span>
+              <span v-if="item.rating_stars !== null" class="font-bold text-amber-600 dark:text-amber-400">{{ (item.rating_stars * 2).toFixed(1) }} 分</span>
+            </p>
+          </router-link>
+        </div>
+      </section>
+
       <nav class="mt-6 flex justify-center sm:justify-start" aria-label="社区排行榜分类">
         <div class="leaderboard-tabs relative grid w-full max-w-sm grid-cols-2 p-1" role="tablist">
           <span
@@ -188,6 +207,7 @@ import { useSoupStore } from '@/stores/soup'
 import type { LeaderboardScope } from '@/api/soup'
 import type { TurtleSoup } from '@/types'
 import { competitionBorderStyle } from '@/utils/competitionBorder'
+import { ltdaApi } from '@/api/ltda'
 
 const soupStore = useSoupStore()
 const activeScope = ref<LeaderboardScope>('regular')
@@ -199,6 +219,7 @@ const loadError = ref<string | null>(null)
 const failedScope = ref<LeaderboardScope | null>(null)
 const transitionName = ref('leaderboard-forward')
 const leaderboardContentRef = ref<HTMLElement | null>(null)
+const ltdaRecommend = ref<Array<{ slug: string; title: string; author: string; rating_stars: number | null }>>([])
 let leaderboardRequestId = 0
 const scopeOptions: Array<{ value: LeaderboardScope; label: string }> = [
   { value: 'regular', label: '海龟汤榜' },
@@ -299,6 +320,14 @@ function accentClass(index: number) {
 }
 
 onMounted(loadLeaderboard)
+onMounted(async () => {
+  try {
+    const data = await ltdaApi.recommend()
+    ltdaRecommend.value = data.enabled ? data.items : []
+  } catch {
+    ltdaRecommend.value = []
+  }
+})
 </script>
 
 <style scoped>

@@ -405,6 +405,18 @@ def admin_list_announcements(
     }
 
 
+@router.get("/announcements/{announcement_id}")
+def admin_get_announcement(
+    announcement_id: int,
+    current_user: User = Depends(get_current_admin_user),
+    db: Session = Depends(get_db),
+):
+    announcement = db.get(Announcement, announcement_id)
+    if not announcement:
+        raise HTTPException(404, "公告不存在")
+    return announcement
+
+
 @router.put("/announcements/{announcement_id}")
 def admin_update_announcement(
     announcement_id: int,

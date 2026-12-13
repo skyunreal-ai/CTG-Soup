@@ -12,7 +12,7 @@ from app.models.models import (
     Punishment, PunishmentType,
     Post, PostType,
     Comment, CommentTargetType,
-    Soup, SoupCollection, SoupImage, SoupTag, FeaturedSoup, HallOfFameSettings, Tag, TagAlias, TagKind, TagStatus, Announcement, AnnouncementStatus,
+    Soup, SoupCollection, SoupImage, SoupTag, FeaturedSoup, HallOfFameSettings, Tag, TagAlias, TagKind, TagStatus, Announcement, AnnouncementStatus, LtdaPage,
     Rating,
     Like, LikeTargetType,
     Favorite, FavoriteTargetType,
@@ -128,4 +128,6 @@ __all__ = [
     "OperationLog",
     # 签到记录
     "SigninRecord",
+    # LTDA 镜像
+    "LtdaPage",
 ]

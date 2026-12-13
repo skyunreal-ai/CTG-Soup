@@ -16,6 +16,30 @@
           </nav>
         </div>
 
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm" aria-label="友情链接">
+          <span class="text-xs text-gray-400 dark:text-gray-500">友情链接</span>
+          <a
+            class="friend-link"
+            href="https://www.rainyun.com/SkyJR_?s=ctgweb"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="本站由雨云提供计算服务"
+          >
+            <span class="friend-link__name">雨云</span>
+            <span class="friend-link__desc">本站由雨云提供计算服务</span>
+          </a>
+          <a
+            class="friend-link"
+            href="https://ltda.wikidot.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="小乌龟侦探社"
+          >
+            <span class="friend-link__name">小乌龟侦探社</span>
+            <span class="friend-link__desc">记录已知 解明未知</span>
+          </a>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-sm text-gray-500 dark:text-gray-400">
           <p class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>&copy; 2026 汤吧社区</span>
@@ -105,5 +129,38 @@ onUnmounted(() => { if (timer) window.clearInterval(timer) })
 
 .footer-link:hover::after {
   width: 100%;
+}
+
+.friend-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  background: color-mix(in srgb, var(--glass-panel) 55%, transparent);
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.friend-link__name {
+  font-weight: 600;
+  color: var(--liquid-accent);
+}
+
+.friend-link__desc {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.friend-link:hover {
+  border-color: color-mix(in srgb, var(--liquid-accent) 45%, transparent);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--liquid-accent) 18%, transparent);
+  transform: translateY(-1px);
+}
+
+.friend-link:hover .friend-link__desc {
+  color: var(--liquid-accent);
 }
 </style>

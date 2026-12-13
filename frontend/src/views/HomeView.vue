@@ -1,460 +1,109 @@
 <template>
   <main
-    class="home-page min-h-screen overflow-hidden text-slate-900 dark:bg-black dark:text-white"
+    class="home-page min-h-screen text-slate-900 dark:bg-black dark:text-white"
     :class="seasonClass"
   >
+    <!-- ==================== HERO BANNER ==================== -->
     <section
-      class="home-banner relative isolate overflow-hidden border-b border-sky-100 dark:border-slate-800"
-      :class="[`scene-${effectivePeriod}`, `banner-season-${effectiveSeason}`]"
+      ref="bannerRef"
+      class="home-banner relative isolate overflow-hidden"
+      :class="[sceneClass, seasonClass]"
       data-testid="home-banner"
-      :style="{ height: bannerHeightPx + 'px' }"
+      :style="bannerStyle"
     >
-      <!-- Background image layer -->
-      <div class="banner-bg-image absolute inset-0"></div>
-      
-      <!-- Gradient overlay for better text readability -->
-      <div class="banner-gradient-overlay absolute inset-0"></div>
-      
-      <!-- SVG overlay for details and animations -->
-      <svg class="banner-svg-overlay absolute inset-0 h-full w-full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <!-- Gradients for various elements -->
-          <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#fff9e6" stop-opacity="0.9" />
-            <stop offset="50%" stop-color="#ffe066" stop-opacity="0.6" />
-            <stop offset="100%" stop-color="#ffd700" stop-opacity="0" />
-          </radialGradient>
-          
-          <radialGradient id="moon-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#f0f0f0" stop-opacity="0.95" />
-            <stop offset="70%" stop-color="#d0d0d0" stop-opacity="0.7" />
-            <stop offset="100%" stop-color="#b0b0b0" stop-opacity="0" />
-          </radialGradient>
-          
-          <linearGradient id="mountain-gradient-far" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#6B8E9F" />
-            <stop offset="100%" stop-color="#4A6B7C" />
-          </linearGradient>
-          
-          <linearGradient id="mountain-gradient-mid" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#4A7C59" />
-            <stop offset="100%" stop-color="#2F5D42" />
-          </linearGradient>
-          
-          <linearGradient id="water-gradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#5DA9C7" stop-opacity="0.6" />
-            <stop offset="100%" stop-color="#3A7C99" stop-opacity="0.8" />
-          </linearGradient>
-          
-          <linearGradient id="hill-gradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3D6B3D" />
-            <stop offset="100%" stop-color="#2A4A2A" />
-          </linearGradient>
-          
-          <filter id="cloud-blur">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="2" />
-          </filter>
-          
-          <filter id="glow">
-            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-            <feMerge>
-              <feMergeNode in="coloredBlur"/>
-              <feMergeNode in="SourceGraphic"/>
-            </feMerge>
-          </filter>
-        </defs>
-        
-        <!-- Stars (night only) - drawn first so everything else is on top -->
-        <g class="stars-group">
-          <circle v-for="star in stars" :key="star.id" 
-                  :cx="star.x" :cy="star.y" :r="star.size" 
-                  fill="white" :opacity="star.opacity"
-                  class="star-twinkle" 
-                  :style="{ animationDelay: star.delay + 's' }" />
-        </g>
-        
-        <!-- Sun (visible during day) -->
-        <g class="sun-group">
-          <circle cx="1400" cy="150" r="140" fill="url(#sun-glow)" opacity="0.3" />
-          <circle cx="1400" cy="150" r="60" fill="#FFD700" />
-          <circle cx="1400" cy="150" r="80" fill="none" stroke="#FFE55C" stroke-width="2" opacity="0.4" />
-        </g>
-        
-        <!-- Moon (visible at night) -->
-        <g class="moon-group">
-          <circle cx="300" cy="150" r="100" fill="url(#moon-glow)" opacity="0.2" />
-          <circle cx="300" cy="150" r="40" fill="#E8E8E8" />
-          <ellipse cx="315" cy="145" rx="35" ry="38" fill="#D0D0D0" opacity="0.3" />
-          <circle cx="295" cy="140" r="6" fill="#C0C0C0" opacity="0.4" />
-          <circle cx="310" cy="155" r="4" fill="#C0C0C0" opacity="0.3" />
-        </g>
-        
-        <!-- Distant mountains -->
-        <g class="mountains-distant" opacity="0.35">
-          <path d="M0,500 L200,380 L300,420 L450,340 L600,400 L750,360 L900,390 L1100,350 L1250,400 L1400,370 L1600,410 L1600,900 L0,900 Z" 
-                fill="url(#mountain-gradient-far)" />
-        </g>
-        
-        <!-- Mid mountains with more detail -->
-        <g class="mountains-mid" opacity="0.55">
-          <path d="M0,580 L150,480 L250,520 L350,460 L500,510 L650,470 L800,500 L950,460 L1100,490 L1250,470 L1400,510 L1600,530 L1600,900 L0,900 Z" 
-                fill="url(#mountain-gradient-mid)" />
-          <!-- Mountain shadows for depth -->
-          <path d="M200,480 L250,520 L250,900 L200,900 Z" fill="#000" opacity="0.15" />
-          <path d="M650,470 L700,490 L700,900 L650,900 Z" fill="#000" opacity="0.15" />
-          <path d="M1100,490 L1150,510 L1150,900 L1100,900 Z" fill="#000" opacity="0.15" />
-        </g>
-        
-        <!-- Summer snow caps on mountains -->
-        <g class="summer-snow-caps">
-          <ellipse cx="450" cy="340" rx="40" ry="15" fill="white" opacity="0.9" />
-          <ellipse cx="750" cy="360" rx="35" ry="12" fill="white" opacity="0.9" />
-          <ellipse cx="1100" cy="350" rx="45" ry="14" fill="white" opacity="0.9" />
-        </g>
-        
-        <!-- Lake/Water -->
-        <g class="water-layer" opacity="0.4">
-          <path d="M0,680 Q400,670 800,685 Q1200,695 1600,680 L1600,900 L0,900 Z"
-                fill="url(#water-gradient)" />
-          <!-- Water shimmer effect -->
-          <g opacity="0.5">
-            <ellipse cx="300" cy="700" rx="80" ry="5" fill="white" opacity="0.3" class="water-shimmer" />
-            <ellipse cx="700" cy="710" rx="90" ry="5" fill="white" opacity="0.3" class="water-shimmer" style="animation-delay: 1.2s" />
-            <ellipse cx="1100" cy="705" rx="70" ry="5" fill="white" opacity="0.3" class="water-shimmer" style="animation-delay: 2.4s" />
-            <ellipse cx="1400" cy="695" rx="75" ry="5" fill="white" opacity="0.3" class="water-shimmer" style="animation-delay: 1.8s" />
-          </g>
-          <!-- Ripples -->
-          <g opacity="0.3">
-            <circle cx="500" cy="720" r="20" fill="none" stroke="white" stroke-width="1" class="water-ripple" />
-            <circle cx="1200" cy="715" r="25" fill="none" stroke="white" stroke-width="1" class="water-ripple" style="animation-delay: 1s" />
-          </g>
-        </g>
-        
-        <!-- Foreground hills -->
-        <g class="foreground-hills" opacity="0.75">
-          <path d="M0,730 Q150,710 300,725 Q450,740 600,730 Q750,720 900,735 Q1050,745 1200,740 Q1350,730 1500,745 L1600,900 L0,900 Z"
-                fill="url(#hill-gradient)" />
-          <!-- Hill highlights -->
-          <path d="M150,710 Q200,705 250,710 L250,900 L150,900 Z" fill="white" opacity="0.05" />
-          <path d="M750,720 Q800,715 850,720 L850,900 L750,900 Z" fill="white" opacity="0.05" />
-        </g>
-        
-        <!-- Trees on hills (Spring/Summer) -->
-        <g class="season-trees spring-summer-trees">
-          <g transform="translate(100, 755)">
-            <ellipse cx="0" cy="0" rx="18" ry="25" fill="#2D5016" opacity="0.7" />
-            <rect x="-3" y="0" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(250, 760)">
-            <ellipse cx="0" cy="0" rx="20" ry="28" fill="#2D5016" opacity="0.7" />
-            <rect x="-3" y="0" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(400, 758)">
-            <ellipse cx="0" cy="0" rx="16" ry="22" fill="#2D5016" opacity="0.7" />
-            <rect x="-3" y="0" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(600, 762)">
-            <ellipse cx="0" cy="0" rx="19" ry="26" fill="#2D5016" opacity="0.7" />
-            <rect x="-3" y="0" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(750, 757)">
-            <ellipse cx="0" cy="0" rx="17" ry="24" fill="#2D5016" opacity="0.7" />
-            <rect x="-3" y="0" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(900, 763)">
-            <ellipse cx="0" cy="0" rx="21" ry="29" fill="#2D5016" opacity="0.7" />
-            <rect x="-3" y="0" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(1100, 759)">
-            <ellipse cx="0" cy="0" rx="18" ry="25" fill="#2D5016" opacity="0.7" />
-            <rect x="-3" y="0" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(1300, 761)">
-            <ellipse cx="0" cy="0" rx="16" ry="23" fill="#2D5016" opacity="0.7" />
-            <rect x="-3" y="0" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(1500, 756)">
-            <ellipse cx="0" cy="0" rx="20" ry="27" fill="#2D5016" opacity="0.7" />
-            <rect x="-3" y="0" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-        </g>
-        
-        <!-- Pine trees (Winter) -->
-        <g class="season-trees winter-trees">
-          <g transform="translate(120, 765)">
-            <polygon points="0,-35 -15,-10 15,-10" fill="#1B4332" opacity="0.8" />
-            <polygon points="0,-25 -12,0 12,0" fill="#1B4332" opacity="0.8" />
-            <rect x="-2" y="0" width="4" height="20" fill="#3E2723" opacity="0.8" />
-            <ellipse cx="0" cy="-35" rx="8" ry="3" fill="white" opacity="0.9" />
-          </g>
-          <g transform="translate(300, 768)">
-            <polygon points="0,-40 -16,-12 16,-12" fill="#1B4332" opacity="0.8" />
-            <polygon points="0,-28 -13,0 13,0" fill="#1B4332" opacity="0.8" />
-            <rect x="-2" y="0" width="4" height="20" fill="#3E2723" opacity="0.8" />
-            <ellipse cx="0" cy="-40" rx="8" ry="3" fill="white" opacity="0.9" />
-          </g>
-          <g transform="translate(500, 763)">
-            <polygon points="0,-38 -14,-11 14,-11" fill="#1B4332" opacity="0.8" />
-            <polygon points="0,-26 -11,0 11,0" fill="#1B4332" opacity="0.8" />
-            <rect x="-2" y="0" width="4" height="20" fill="#3E2723" opacity="0.8" />
-            <ellipse cx="0" cy="-38" rx="8" ry="3" fill="white" opacity="0.9" />
-          </g>
-          <g transform="translate(700, 770)">
-            <polygon points="0,-42 -17,-13 17,-13" fill="#1B4332" opacity="0.8" />
-            <polygon points="0,-30 -14,0 14,0" fill="#1B4332" opacity="0.8" />
-            <rect x="-2" y="0" width="4" height="20" fill="#3E2723" opacity="0.8" />
-            <ellipse cx="0" cy="-42" rx="8" ry="3" fill="white" opacity="0.9" />
-          </g>
-          <g transform="translate(900, 766)">
-            <polygon points="0,-36 -15,-10 15,-10" fill="#1B4332" opacity="0.8" />
-            <polygon points="0,-24 -12,0 12,0" fill="#1B4332" opacity="0.8" />
-            <rect x="-2" y="0" width="4" height="20" fill="#3E2723" opacity="0.8" />
-            <ellipse cx="0" cy="-36" rx="8" ry="3" fill="white" opacity="0.9" />
-          </g>
-          <g transform="translate(1100, 764)">
-            <polygon points="0,-39 -16,-12 16,-12" fill="#1B4332" opacity="0.8" />
-            <polygon points="0,-27 -13,0 13,0" fill="#1B4332" opacity="0.8" />
-            <rect x="-2" y="0" width="4" height="20" fill="#3E2723" opacity="0.8" />
-            <ellipse cx="0" cy="-39" rx="8" ry="3" fill="white" opacity="0.9" />
-          </g>
-          <g transform="translate(1350, 769)">
-            <polygon points="0,-37 -14,-11 14,-11" fill="#1B4332" opacity="0.8" />
-            <polygon points="0,-25 -11,0 11,0" fill="#1B4332" opacity="0.8" />
-            <rect x="-2" y="0" width="4" height="20" fill="#3E2723" opacity="0.8" />
-            <ellipse cx="0" cy="-37" rx="8" ry="3" fill="white" opacity="0.9" />
-          </g>
-          <g transform="translate(1520, 762)">
-            <polygon points="0,-41 -17,-13 17,-13" fill="#1B4332" opacity="0.8" />
-            <polygon points="0,-29 -14,0 14,0" fill="#1B4332" opacity="0.8" />
-            <rect x="-2" y="0" width="4" height="20" fill="#3E2723" opacity="0.8" />
-            <ellipse cx="0" cy="-41" rx="8" ry="3" fill="white" opacity="0.9" />
-          </g>
-        </g>
-        
-        <!-- Autumn trees with colorful foliage -->
-        <g class="season-trees autumn-trees">
-          <g transform="translate(80, 758)">
-            <circle cx="0" cy="-15" r="22" fill="#DC2626" opacity="0.7" />
-            <circle cx="8" cy="-18" r="15" fill="#F97316" opacity="0.65" />
-            <rect x="-3" y="-5" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(190, 763)">
-            <circle cx="0" cy="-15" r="20" fill="#F97316" opacity="0.7" />
-            <circle cx="-8" cy="-18" r="14" fill="#EAB308" opacity="0.65" />
-            <rect x="-3" y="-5" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(300, 760)">
-            <circle cx="0" cy="-15" r="24" fill="#EAB308" opacity="0.7" />
-            <circle cx="10" cy="-18" r="16" fill="#DC2626" opacity="0.65" />
-            <rect x="-3" y="-5" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(420, 765)">
-            <circle cx="0" cy="-15" r="21" fill="#B91C1C" opacity="0.7" />
-            <circle cx="-9" cy="-18" r="13" fill="#F97316" opacity="0.65" />
-            <rect x="-3" y="-5" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(540, 762)">
-            <circle cx="0" cy="-15" r="23" fill="#F97316" opacity="0.7" />
-            <circle cx="8" cy="-18" r="15" fill="#EAB308" opacity="0.65" />
-            <rect x="-3" y="-5" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(680, 767)">
-            <circle cx="0" cy="-15" r="22" fill="#DC2626" opacity="0.7" />
-            <circle cx="-7" cy="-18" r="14" fill="#B45309" opacity="0.65" />
-            <rect x="-3" y="-5" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(800, 764)">
-            <circle cx="0" cy="-15" r="20" fill="#EAB308" opacity="0.7" />
-            <circle cx="9" cy="-18" r="13" fill="#F97316" opacity="0.65" />
-            <rect x="-3" y="-5" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(930, 766)">
-            <circle cx="0" cy="-15" r="24" fill="#DC2626" opacity="0.7" />
-            <circle cx="-8" cy="-18" r="16" fill="#EAB308" opacity="0.65" />
-            <rect x="-3" y="-5" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(1060, 761)">
-            <circle cx="0" cy="-15" r="21" fill="#F97316" opacity="0.7" />
-            <circle cx="7" cy="-18" r="14" fill="#DC2626" opacity="0.65" />
-            <rect x="-3" y="-5" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(1200, 768)">
-            <circle cx="0" cy="-15" r="23" fill="#B91C1C" opacity="0.7" />
-            <circle cx="-9" cy="-18" r="15" fill="#F97316" opacity="0.65" />
-            <rect x="-3" y="-5" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(1340, 763)">
-            <circle cx="0" cy="-15" r="20" fill="#EAB308" opacity="0.7" />
-            <circle cx="8" cy="-18" r="13" fill="#B45309" opacity="0.65" />
-            <rect x="-3" y="-5" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-          <g transform="translate(1470, 765)">
-            <circle cx="0" cy="-15" r="22" fill="#DC2626" opacity="0.7" />
-            <circle cx="-7" cy="-18" r="14" fill="#EAB308" opacity="0.65" />
-            <rect x="-3" y="-5" width="6" height="25" fill="#4A3520" opacity="0.8" />
-          </g>
-        </g>
-        
-        <!-- Spring flowers on ground -->
-        <g class="spring-ground-flowers">
-          <g transform="translate(100, 810)">
-            <circle cx="0" cy="0" r="4" fill="#FF69B4" opacity="0.8" />
-            <line x1="0" y1="0" x2="0" y2="15" stroke="#3D8B3D" stroke-width="1.5" opacity="0.6" />
-          </g>
-          <g transform="translate(200, 805)">
-            <circle cx="0" cy="0" r="4" fill="#FFB6C1" opacity="0.8" />
-            <line x1="0" y1="0" x2="0" y2="15" stroke="#3D8B3D" stroke-width="1.5" opacity="0.6" />
-          </g>
-          <g transform="translate(300, 815)">
-            <circle cx="0" cy="0" r="4" fill="#FFA07A" opacity="0.8" />
-            <line x1="0" y1="0" x2="0" y2="15" stroke="#3D8B3D" stroke-width="1.5" opacity="0.6" />
-          </g>
-          <g transform="translate(450, 808)">
-            <circle cx="0" cy="0" r="4" fill="#FFD700" opacity="0.8" />
-            <line x1="0" y1="0" x2="0" y2="15" stroke="#3D8B3D" stroke-width="1.5" opacity="0.6" />
-          </g>
-          <g transform="translate(600, 812)">
-            <circle cx="0" cy="0" r="4" fill="#FF69B4" opacity="0.8" />
-            <line x1="0" y1="0" x2="0" y2="15" stroke="#3D8B3D" stroke-width="1.5" opacity="0.6" />
-          </g>
-          <g transform="translate(750, 807)">
-            <circle cx="0" cy="0" r="4" fill="#FFB6C1" opacity="0.8" />
-            <line x1="0" y1="0" x2="0" y2="15" stroke="#3D8B3D" stroke-width="1.5" opacity="0.6" />
-          </g>
-          <g transform="translate(900, 813)">
-            <circle cx="0" cy="0" r="4" fill="#FFA07A" opacity="0.8" />
-            <line x1="0" y1="0" x2="0" y2="15" stroke="#3D8B3D" stroke-width="1.5" opacity="0.6" />
-          </g>
-          <g transform="translate(1050, 809)">
-            <circle cx="0" cy="0" r="4" fill="#FFD700" opacity="0.8" />
-            <line x1="0" y1="0" x2="0" y2="15" stroke="#3D8B3D" stroke-width="1.5" opacity="0.6" />
-          </g>
-          <g transform="translate(1200, 814)">
-            <circle cx="0" cy="0" r="4" fill="#FF69B4" opacity="0.8" />
-            <line x1="0" y1="0" x2="0" y2="15" stroke="#3D8B3D" stroke-width="1.5" opacity="0.6" />
-          </g>
-          <g transform="translate(1350, 806)">
-            <circle cx="0" cy="0" r="4" fill="#FFB6C1" opacity="0.8" />
-            <line x1="0" y1="0" x2="0" y2="15" stroke="#3D8B3D" stroke-width="1.5" opacity="0.6" />
-          </g>
-          <g transform="translate(1500, 811)">
-            <circle cx="0" cy="0" r="4" fill="#FFA07A" opacity="0.8" />
-            <line x1="0" y1="0" x2="0" y2="15" stroke="#3D8B3D" stroke-width="1.5" opacity="0.6" />
-          </g>
-        </g>
-        
-        <!-- Village/houses (optional detail) -->
-        <g class="village-houses" opacity="0.5">
-          <g transform="translate(300, 720)">
-            <rect x="0" y="0" width="30" height="25" fill="#8B6F47" />
-            <polygon points="15,0 0,0 -5,-15 35,-15 30,0" fill="#6B4423" />
-            <rect x="8" y="10" width="8" height="10" fill="#3E2723" />
-            <rect x="18" y="8" width="6" height="6" fill="#FFD700" opacity="0.6" />
-          </g>
-          <g transform="translate(900, 730)">
-            <rect x="0" y="0" width="25" height="20" fill="#8B6F47" />
-            <polygon points="12.5,0 0,0 -4,-12 29,-12 25,0" fill="#6B4423" />
-            <rect x="10" y="8" width="5" height="5" fill="#FFD700" opacity="0.6" />
-          </g>
-        </g>
-        
-        <!-- Clouds -->
-        <g class="clouds-layer">
-          <g class="cloud cloud-1" filter="url(#cloud-blur)">
-            <ellipse cx="200" cy="150" rx="80" ry="30" fill="white" opacity="0.7" />
-            <ellipse cx="180" cy="140" rx="50" ry="25" fill="white" opacity="0.7" />
-            <ellipse cx="220" cy="145" rx="60" ry="28" fill="white" opacity="0.7" />
-          </g>
-          <g class="cloud cloud-2" filter="url(#cloud-blur)">
-            <ellipse cx="800" cy="180" rx="90" ry="35" fill="white" opacity="0.7" />
-            <ellipse cx="770" cy="170" rx="60" ry="30" fill="white" opacity="0.7" />
-            <ellipse cx="830" cy="175" rx="70" ry="32" fill="white" opacity="0.7" />
-          </g>
-          <g class="cloud cloud-3" filter="url(#cloud-blur)">
-            <ellipse cx="1300" cy="200" rx="100" ry="40" fill="white" opacity="0.6" />
-            <ellipse cx="1270" cy="190" rx="70" ry="35" fill="white" opacity="0.6" />
-            <ellipse cx="1330" cy="195" rx="80" ry="38" fill="white" opacity="0.6" />
-          </g>
-        </g>
-        
-        <!-- Birds -->
-        <g class="birds-layer" stroke="currentColor" stroke-width="2" fill="none" opacity="0.4">
-          <path class="bird bird-1" d="M0,0 Q10,-5 20,0" />
-          <path class="bird bird-2" d="M0,0 Q8,-4 16,0" />
-          <path class="bird bird-3" d="M0,0 Q12,-6 24,0" />
-        </g>
-      </svg>
-      
-      <!-- Particle effects overlay -->
-      <div class="particles-overlay absolute inset-0 pointer-events-none">
-        <!-- Spring petals -->
-        <div class="spring-petals season-spring">
-          <div v-for="i in 15" :key="`petal-${i}`" class="petal" :style="getParticleStyle(i, 'petal')"></div>
+      <!-- Canvas scene + 景深分层 -->
+      <div class="banner-scene absolute" :style="sceneStyle">
+        <SeasonScene
+          :season="effectiveSeason"
+          :period="effectivePeriod"
+        />
+        <div class="scene-grading pointer-events-none" aria-hidden="true"></div>
+        <div class="scene-shafts pointer-events-none" :class="periodClass" aria-hidden="true"></div>
+        <div class="scene-bokeh pointer-events-none" aria-hidden="true">
+          <i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+          <i class="orb o4"></i><i class="orb o5"></i><i class="orb o6"></i>
         </div>
-        
-        <!-- Summer fireflies -->
-        <div class="summer-fireflies season-summer">
-          <div v-for="i in 12" :key="`firefly-${i}`" class="firefly" :style="getParticleStyle(i, 'firefly')"></div>
-        </div>
-        
-        <!-- Autumn leaves -->
-        <div class="autumn-falling-leaves season-autumn">
-          <div v-for="i in 20" :key="`leaf-${i}`" class="falling-leaf" :style="getParticleStyle(i, 'leaf')"></div>
-        </div>
-        
-        <!-- Winter snowflakes -->
-        <div class="winter-snowflakes season-winter">
-          <div v-for="i in 25" :key="`snow-${i}`" class="snowflake" :style="getParticleStyle(i, 'snow')"></div>
-        </div>
+        <div class="scene-grain pointer-events-none" aria-hidden="true"></div>
       </div>
-      
-      <!-- Atmospheric lighting effects -->
-      <div class="atmospheric-effects absolute inset-0 pointer-events-none mix-blend-overlay"></div>
-      
-      <!-- Content overlay -->
-      <div class="relative z-10 mx-auto flex h-full max-w-7xl items-center px-5 sm:px-8 lg:px-10">
-        <div class="banner-copy max-w-2xl">
-          <p v-if="accountStatus" class="mb-3 w-fit rounded-full border px-3 py-1 text-xs font-bold" :class="accountStatus.className">{{ accountStatus.label }}</p>
-          <p class="banner-kicker mb-2 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[.15em] text-white/90 drop-shadow-lg">
+
+      <!-- Vignette -->
+      <div class="banner-vignette absolute inset-0 pointer-events-none z-[2]"></div>
+
+      <!-- Content -->
+      <div class="banner-content pointer-events-none relative z-10 mx-auto flex h-full max-w-7xl items-center justify-center px-5 sm:px-8 lg:px-10" :style="copyStyle">
+        <div class="banner-copy max-w-2xl text-center">
+          <p v-if="accountStatus" class="mb-4 w-fit rounded-full border px-3 py-1 text-xs font-bold" :class="accountStatus.className">{{ accountStatus.label }}</p>
+          <p class="banner-kicker mb-4 inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.25em] text-white/90 drop-shadow-lg justify-center">
             <SparklesIcon class="h-4 w-4" aria-hidden="true" />
             {{ seasonTermLabel }}
           </p>
-          <h1 class="banner-title text-4xl font-black leading-none text-white drop-shadow-lg sm:text-5xl lg:text-6xl">汤吧社区</h1>
+          <h1 class="banner-title text-5xl font-black leading-tight text-white drop-shadow-2xl sm:text-6xl lg:text-7xl xl:text-8xl">
+            汤吧社区
+          </h1>
           <Transition name="copy-swap" mode="out-in">
-            <p :key="hitokotoText" class="banner-line mt-3 line-clamp-2 max-w-xl text-sm font-semibold leading-6 text-white/95 drop-shadow-md sm:text-base">{{ hitokotoText }}</p>
+            <p :key="hitokotoText" class="banner-line mt-5 line-clamp-2 max-w-xl text-base font-semibold leading-7 text-white/95 drop-shadow-lg sm:text-lg lg:text-xl">
+              {{ hitokotoText }}
+            </p>
           </Transition>
-          <div class="mt-5 flex flex-wrap gap-3">
-            <router-link to="/soups" class="liquid-primary inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-bold shadow-lg">
+          <div class="pointer-events-auto mt-10 flex flex-wrap gap-4 justify-center">
+            <router-link to="/soups" class="liquid-primary inline-flex min-h-12 items-center gap-2 px-7 py-3 text-sm font-bold shadow-2xl">
               去解一碗汤
               <ArrowRightIcon class="h-4 w-4" aria-hidden="true" />
             </router-link>
-            <router-link to="/soups/create" class="banner-secondary glass-button inline-flex min-h-10 items-center gap-2 px-4 py-2 text-sm font-bold text-white shadow-lg">
+            <router-link to="/soups/create" class="banner-ghost glass-button inline-flex min-h-12 items-center gap-2 px-7 py-3 text-sm font-bold text-white shadow-2xl">
               发布谜面
               <PencilSquareIcon class="h-4 w-4" aria-hidden="true" />
             </router-link>
           </div>
-          <p class="mt-4 text-xs font-semibold text-white/80 drop-shadow">
+          <p class="mt-8 text-xs font-semibold text-white/80 drop-shadow text-center">
             <span class="solar-term-badge">{{ currentTermLabel }}</span>
           </p>
         </div>
       </div>
+
+
+      <!-- Star tooltip -->
+      <Transition name="star-tip">
+        <div
+          v-if="starTip"
+          class="star-tooltip glass-card absolute z-20 w-72 -translate-x-1/2 p-4 text-left"
+          :style="starTipStyle"
+          role="dialog"
+          aria-live="polite"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-sm font-black text-slate-900 dark:text-white">{{ starTip.name }}</p>
+            <button type="button" class="star-tip-close" aria-label="关闭" @click="starTip = null">✕</button>
+          </div>
+          <p class="mt-2 text-xs leading-5 text-slate-600 dark:text-slate-300">{{ starTip.desc }}</p>
+        </div>
+      </Transition>
+
+      <!-- Scroll cue -->
+      <button type="button" class="scroll-cue absolute bottom-8 left-1/2 z-10 -translate-x-1/2 text-white/70" aria-label="向下浏览内容" @click="scrollToContent">
+        <span class="flex flex-col items-center gap-2">
+          <span class="text-xs font-semibold tracking-widest">向下探索</span>
+          <span class="cue-line" aria-hidden="true"></span>
+        </span>
+      </button>
     </section>
 
-    <section class="px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12" aria-labelledby="discovery-heading">
+    <!-- ==================== CONTENT ==================== -->
+    <section class="px-5 py-10 sm:px-8 sm:py-12 lg:px-10 lg:py-14" aria-labelledby="discovery-heading">
       <div class="mx-auto max-w-7xl">
-        <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p class="text-xs font-black uppercase tracking-[.16em] text-sky-600">社区正在发生</p>
-            <h2 id="discovery-heading" class="mt-1 text-2xl font-black text-slate-950 sm:text-3xl dark:text-white">比赛与随机好汤</h2>
+            <p class="text-xs font-black uppercase tracking-[0.18em] text-sky-600">社区正在发生</p>
+            <h2 id="discovery-heading" class="mt-2 text-3xl font-black text-slate-950 sm:text-4xl dark:text-white">比赛与随机好汤</h2>
           </div>
-          <div class="flex gap-4 text-sm font-bold">
+          <div class="flex gap-5 text-sm font-bold">
             <router-link to="/competitions" class="text-sky-700 hover:text-sky-500 dark:text-sky-300">全部比赛</router-link>
             <router-link to="/soups" class="text-sky-700 hover:text-sky-500 dark:text-sky-300">浏览汤库</router-link>
           </div>
         </div>
 
         <div v-if="loading" class="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(20rem,5fr)]" aria-busy="true" aria-label="首页内容加载中">
-          <div class="glass-card h-[27rem] max-h-[27rem] p-5">
+          <div class="glass-card h-[28rem] max-h-[28rem] p-5">
             <div class="skeleton-block aspect-[16/7] w-full"></div>
             <div class="skeleton-block mt-5 h-7 w-2/3"></div>
             <div class="skeleton-block mt-4 h-20 w-full"></div>
@@ -476,23 +125,23 @@
         <div v-else class="grid items-stretch gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(20rem,5fr)]">
           <router-link
             v-if="latestCompetition"
-            :to="`/competitions/${latestCompetition.id}`"
-            class="latest-competition glass-card glass-card-interactive group flex h-[27rem] max-h-[27rem] flex-col overflow-hidden"
+            :to="'/competitions/' + latestCompetition.id"
+            class="latest-competition glass-card glass-card-interactive group flex h-[28rem] max-h-[28rem] flex-col overflow-hidden"
           >
             <div class="relative min-h-52 flex-1 overflow-hidden bg-slate-200 dark:bg-neutral-900">
-              <img v-if="latestCompetition.cover_url" :src="latestCompetition.cover_url" :alt="`${latestCompetition.name} 比赛封面`" class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.025]" loading="eager" fetchpriority="high">
+              <img v-if="latestCompetition.cover_url" :src="latestCompetition.cover_url" :alt="latestCompetition.name + ' 比赛封面'" class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" loading="eager" fetchpriority="high">
               <div v-else class="absolute inset-0" :style="competitionFallback(latestCompetition.competition_color)" aria-hidden="true"></div>
-              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" aria-hidden="true"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" aria-hidden="true"></div>
               <div class="absolute inset-x-0 bottom-0 p-5 text-white sm:p-6">
                 <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-                  <span class="rounded-full bg-white/18 px-2.5 py-1 backdrop-blur-md">{{ statusText(latestCompetition.status) }}</span>
+                  <span class="rounded-full bg-white/20 px-2.5 py-1 backdrop-blur-md">{{ statusText(latestCompetition.status) }}</span>
                   <span>{{ latestCompetition.score_type === 'independent' ? '比赛方独评' : '社区平均分' }}</span>
                   <span>· 前 {{ latestCompetition.top_n }} 名</span>
                 </div>
                 <h3 class="mt-3 line-clamp-2 text-2xl font-black sm:text-3xl">{{ latestCompetition.name }}</h3>
               </div>
             </div>
-            <div class="bg-white/88 p-5 backdrop-blur-xl sm:p-6 dark:bg-neutral-950/88">
+            <div class="bg-white/90 p-5 backdrop-blur-xl sm:p-6 dark:bg-neutral-950/90">
               <p class="line-clamp-3 min-h-[4.5rem] text-sm leading-6 text-slate-600 dark:text-slate-300">{{ latestCompetition.description_excerpt || '查看比赛详情与参赛规则。' }}</p>
               <div v-if="latestCompetition.required_tags.length" class="mt-4 flex flex-wrap gap-2">
                 <span v-for="tag in latestCompetition.required_tags.slice(0, 4)" :key="tag" class="rounded-md bg-sky-50 px-2 py-1 text-xs font-semibold text-sky-700 dark:bg-sky-950/50 dark:text-sky-300">#{{ tag }}</span>
@@ -504,14 +153,14 @@
             </div>
           </router-link>
 
-          <div v-else class="glass-card flex h-[27rem] max-h-[27rem] flex-col items-center justify-center p-8 text-center">
+          <div v-else class="glass-card flex h-[28rem] max-h-[28rem] flex-col items-center justify-center p-8 text-center">
             <FlagIcon class="h-10 w-10 text-slate-300" aria-hidden="true" />
             <h3 class="mt-4 text-xl font-bold">暂时没有比赛</h3>
             <p class="mt-2 text-sm text-slate-500">新比赛发布后会优先出现在这里。</p>
           </div>
 
           <aside aria-labelledby="random-soups-heading">
-            <div class="mb-3 flex items-center justify-between gap-3">
+            <div class="mb-4 flex items-center justify-between gap-3">
               <h3 id="random-soups-heading" class="text-lg font-black">随机推荐 <span class="text-sm font-semibold text-slate-400">· {{ randomSoups.length }} 碗</span></h3>
               <button class="inline-flex items-center gap-1 text-xs font-bold text-sky-700 disabled:opacity-50 dark:text-sky-300" type="button" :disabled="refreshing" @click="loadDiscovery(true)">
                 <ArrowPathIcon class="h-4 w-4" :class="refreshing ? 'animate-spin' : ''" aria-hidden="true" />
@@ -522,7 +171,7 @@
               <router-link
                 v-for="soup in randomSoups"
                 :key="soup.id"
-                :to="`/soups/${soup.id}`"
+                :to="'/soups/' + soup.id"
                 class="competition-border-surface glass-card glass-card-interactive flex min-h-52 flex-col p-4"
                 :style="competitionBorderStyle(soup.competition_colors)"
               >
@@ -561,7 +210,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { ArrowPathIcon, ArrowRightIcon, FlagIcon, PencilSquareIcon, SparklesIcon } from '@heroicons/vue/24/outline'
 import { StarIcon } from '@heroicons/vue/20/solid'
 import { homeApi } from '@/api/home'
@@ -574,6 +223,7 @@ import { fetchSolarTerms, seasonFromDate, getTermLabel } from '@/utils/solarTerm
 import type { HomeCompetitionSummary, HomeDiscovery, SoupColor, SoupGenre } from '@/types'
 import type { Season, SolarTermInfo } from '@/utils/solarTerms'
 import DevMode from '@/components/DevMode.vue'
+import SeasonScene from '@/components/SeasonScene.vue'
 
 const authStore = useAuthStore()
 const HITOKOTO_FALLBACK = '每一条线索都算数'
@@ -582,6 +232,15 @@ const loading = ref(true)
 const refreshing = ref(false)
 const error = ref('')
 const hitokotoText = ref(HITOKOTO_FALLBACK)
+const starTip = ref<{ name: string; desc: string; x: number; y: number } | null>(null)
+
+const starTipStyle = computed(() => {
+  if (!starTip.value) return {}
+  return {
+    left: `${(starTip.value.x * 100).toFixed(2)}%`,
+    top: `calc(${(starTip.value.y * 100).toFixed(2)}% + 28px)`,
+  }
+})
 
 type ScenePeriod = 'sunrise' | 'morning' | 'noon' | 'evening' | 'sunset' | 'night'
 const scenePeriod = ref<ScenePeriod>('noon')
@@ -593,33 +252,55 @@ const solarTerms = ref<SolarTermInfo[]>([])
 // DEV mode overrides
 const forcedSeason = ref<Season | null>(null)
 const forcedPeriod = ref<string | null>(null)
-const bannerHeight = ref(400)
+const bannerHeight = ref(0) // 0 = auto (100svh)
+
+// Banner refs & scroll physics
+const bannerRef = ref<HTMLElement | null>(null)
+const measuredHeight = ref(0)
 
 let sceneClock = 0
 let hitokotoTimeout = 0
 let hitokotoController: AbortController | null = null
+let resizeObserver: ResizeObserver | null = null
+let scrollRaf = 0
+let pointerRaf = 0
 
-// Generate stars for night sky
-const stars = ref(Array.from({ length: 100 }, (_, i) => ({
-  id: i,
-  x: Math.random() * 1600,
-  y: Math.random() * 400,
-  size: 0.5 + Math.random() * 2,
-  opacity: 0.3 + Math.random() * 0.7,
-  delay: Math.random() * 3
-})))
-
-const effectiveSeason = computed(() => forcedSeason.value ?? season.value)
-
-const effectivePeriod = computed<string>(() => {
+const effectiveSeason = computed(() => urlSeasonOverride ?? forcedSeason.value ?? season.value)
+// URL 调试参数：?scene=night&season=summer 可直接预览某时段/季节（不进 DEV 面板）
+const urlSceneOverride = (() => {
+  if (typeof window === 'undefined') return null
+  const q = new URLSearchParams(window.location.search)
+  const sc = q.get('scene')
+  return sc && ['sunrise', 'morning', 'noon', 'evening', 'sunset', 'night'].includes(sc) ? sc as ScenePeriod : null
+})()
+const urlSeasonOverride = (() => {
+  if (typeof window === 'undefined') return null
+  const q = new URLSearchParams(window.location.search)
+  const s = q.get('season')
+  return s && ['spring', 'summer', 'autumn', 'winter'].includes(s) ? s as Season : null
+})()
+const effectivePeriod = computed<ScenePeriod>(() => {
+  if (urlSceneOverride) return urlSceneOverride
   const v = forcedPeriod.value
-  if (v && ['sunrise', 'morning', 'noon', 'evening', 'sunset', 'night'].includes(v)) return v
+  if (v && ['sunrise', 'morning', 'noon', 'evening', 'sunset', 'night'].includes(v)) return v as ScenePeriod
   return scenePeriod.value
 })
 
-const bannerHeightPx = computed(() => bannerHeight.value)
+const sceneClass = computed(() => 'scene-' + effectivePeriod.value)
+const seasonClass = computed(() => 'banner-season-' + effectiveSeason.value)
 
-const seasonClass = computed(() => `banner-season-${effectiveSeason.value}`)
+// bannerStyle: DevMode override wins, otherwise 100svh
+const bannerStyle = computed(() => {
+  if (bannerHeight.value > 0) {
+    return { height: bannerHeight.value + 'px' }
+  }
+  return {} // CSS min-height:100svh handles it
+})
+
+const effectiveBannerHeight = computed(() => {
+  if (bannerHeight.value > 0) return bannerHeight.value
+  return measuredHeight.value || (typeof window !== 'undefined' ? window.innerHeight : 800)
+})
 
 const seasonTermLabel = computed(() => {
   const labels: Record<Season, string> = {
@@ -648,22 +329,113 @@ function statusText(status: HomeCompetitionSummary['status']) {
 }
 
 function competitionFallback(color: string) {
-  return { background: `linear-gradient(135deg, ${color}, color-mix(in srgb, ${color} 35%, #0f172a))` }
+  return { background: 'linear-gradient(135deg, ' + color + ', color-mix(in srgb, ' + color + ' 35%, #0f172a))' }
 }
 
-function getParticleStyle(index: number, type: string) {
-  const seed = index * (type === 'petal' ? 123 : type === 'firefly' ? 234 : type === 'leaf' ? 345 : 456)
-  const left = (Math.sin(seed) * 10000) % 100
-  const delay = (Math.cos(seed * 2) + 1) * 5
-  const duration = (type === 'snow' ? 8 : type === 'firefly' ? 10 : 12) + (Math.sin(seed * 3) + 1) * 4
-  
-  return {
-    left: `${Math.abs(left)}%`,
-    animationDelay: `${delay}s`,
-    animationDuration: `${duration}s`
+/* ------------------- 原生滚动 + 视差（不接管滚轮/触摸） ------------------- */
+function updateBannerHeight() {
+  if (bannerRef.value) {
+    measuredHeight.value = bannerRef.value.getBoundingClientRect().height
   }
 }
 
+const scrollRatio = ref(0)
+const pointer = reactive({ x: 0, y: 0 })
+
+function onScroll() {
+  if (scrollRaf) return
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0
+    const h = effectiveBannerHeight.value || 1
+    scrollRatio.value = Math.min(1, Math.max(0, window.scrollY / h))
+  })
+}
+
+function onPointerMove(e: PointerEvent) {
+  if (e.pointerType !== 'mouse' || pointerRaf) return
+  pointerRaf = requestAnimationFrame(() => {
+    pointerRaf = 0
+    const rect = bannerRef.value?.getBoundingClientRect()
+    if (!rect) return
+    pointer.x = ((e.clientX - rect.left) / rect.width - 0.5) * 2
+    pointer.y = ((e.clientY - rect.top) / rect.height - 0.5) * 2
+  })
+}
+
+function onPointerLeave() {
+  pointer.x = 0
+  pointer.y = 0
+}
+
+let snapping = false
+let snapRaf = 0
+let touchStartY = 0
+let touchArmed = false
+
+function easeOutQuint(t: number) { return 1 - Math.pow(1 - t, 5) }
+
+// 单次手势整段吸附：全屏 banner ↔ 内容区，中间不停顿
+function snapTo(target: number, duration = 620) {
+  const from = window.scrollY
+  const dist = target - from
+  if (Math.abs(dist) < 2) return
+  snapping = true
+  cancelAnimationFrame(snapRaf)
+  const t0 = performance.now()
+  const step = (now: number) => {
+    const p = Math.min(1, (now - t0) / duration)
+    window.scrollTo(0, from + dist * easeOutQuint(p))
+    if (p < 1) {
+      snapRaf = requestAnimationFrame(step)
+    } else {
+      snapRaf = 0
+      snapping = false
+    }
+  }
+  snapRaf = requestAnimationFrame(step)
+}
+
+function scrollToContent() { snapTo(effectiveBannerHeight.value) }
+
+function onWheel(e: WheelEvent) {
+  const h = effectiveBannerHeight.value
+  if (snapping) { e.preventDefault(); return }
+  const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY
+  if (dy > 2 && window.scrollY <= 2) { e.preventDefault(); snapTo(h); return }
+  if (dy < -2 && window.scrollY > 0 && window.scrollY < h - 2) { e.preventDefault(); snapTo(0) }
+}
+
+function onTouchStart(e: TouchEvent) {
+  if (e.touches.length !== 1) return
+  touchStartY = e.touches[0].clientY
+  touchArmed = window.scrollY <= effectiveBannerHeight.value + 8
+}
+
+function onTouchMove(e: TouchEvent) {
+  if (!touchArmed || e.touches.length !== 1) return
+  if (snapping) { e.preventDefault(); return }
+  const dy = touchStartY - e.touches[0].clientY
+  const h = effectiveBannerHeight.value
+  if (dy > 14 && window.scrollY <= 2) {
+    e.preventDefault(); touchArmed = false; snapTo(h); return
+  }
+  if (dy < -14 && window.scrollY > 0 && window.scrollY < h - 2) {
+    e.preventDefault(); touchArmed = false; snapTo(0)
+  }
+}
+
+// 背景层：鼠标视差 + 滚动视差，只动合成层，不触发重排/重绘
+const sceneStyle = computed(() => ({
+  transform: `translate3d(${(-pointer.x * 16).toFixed(2)}px, ${(-pointer.y * 12 + scrollRatio.value * 52).toFixed(2)}px, 0)`,
+}))
+// 文案层：随滚动轻微上移并淡出
+const copyStyle = computed(() => ({
+  transform: `translate3d(0, ${(-scrollRatio.value * 34).toFixed(1)}px, 0)`,
+  opacity: String(Math.max(0, 1 - scrollRatio.value * 1.3)),
+}))
+const periodClass = computed(() => 'period-' + effectivePeriod.value)
+
+/* ------------------- Data loading ------------------- */
 async function loadSolarTerms() {
   try {
     const data = await fetchSolarTerms()
@@ -722,10 +494,7 @@ async function loadDiscovery(forceRefresh = false) {
 
 function chinaMinutes(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-    timeZone: 'Asia/Shanghai',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Shanghai',
   }).formatToParts(date)
   const hour = Number(parts.find(part => part.type === 'hour')?.value || 0)
   const minute = Number(parts.find(part => part.type === 'minute')?.value || 0)
@@ -738,8 +507,7 @@ function updateScenePeriod() {
     : minutes >= 420 && minutes < 540 ? 'morning'
       : minutes >= 540 && minutes < 1020 ? 'noon'
         : minutes >= 1020 && minutes < 1140 ? 'evening'
-          : minutes >= 1140 && minutes < 1200 ? 'sunset'
-            : 'night'
+          : minutes >= 1140 && minutes < 1200 ? 'sunset' : 'night'
 }
 
 onMounted(() => {
@@ -748,12 +516,37 @@ onMounted(() => {
   void loadSolarTerms()
   void loadHitokoto()
   void loadDiscovery()
+
+  updateBannerHeight()
+  resizeObserver = new ResizeObserver(updateBannerHeight)
+  if (bannerRef.value) resizeObserver.observe(bannerRef.value)
+  window.addEventListener('resize', updateBannerHeight)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('wheel', onWheel, { passive: false })
+  window.addEventListener('touchstart', onTouchStart, { passive: true })
+  window.addEventListener('touchmove', onTouchMove, { passive: false })
+  window.addEventListener('resize', onScroll)
+  bannerRef.value?.addEventListener('pointermove', onPointerMove)
+  bannerRef.value?.addEventListener('pointerleave', onPointerLeave)
+  onScroll()
 })
 
 onBeforeUnmount(() => {
   window.clearInterval(sceneClock)
   window.clearTimeout(hitokotoTimeout)
   hitokotoController?.abort()
+  resizeObserver?.disconnect()
+  window.removeEventListener('resize', updateBannerHeight)
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('wheel', onWheel)
+  window.removeEventListener('touchstart', onTouchStart)
+  window.removeEventListener('touchmove', onTouchMove)
+  if (snapRaf) cancelAnimationFrame(snapRaf)
+  window.removeEventListener('resize', onScroll)
+  bannerRef.value?.removeEventListener('pointermove', onPointerMove)
+  bannerRef.value?.removeEventListener('pointerleave', onPointerLeave)
+  if (scrollRaf) cancelAnimationFrame(scrollRaf)
+  if (pointerRaf) cancelAnimationFrame(pointerRaf)
 })
 </script>
 
@@ -761,560 +554,329 @@ onBeforeUnmount(() => {
 /* ==================== BANNER BASE ==================== */
 .home-banner {
   position: relative;
+  margin-top: calc(-1 * var(--home-nav-h, 5.625rem));
   overflow: hidden;
+  min-height: 100vh; /* Fallback */
+  min-height: 100svh;
+  transition: height 0.45s cubic-bezier(.22,.8,.25,1), min-height 0.45s cubic-bezier(.22,.8,.25,1);
 }
 
-/* ==================== BACKGROUND IMAGES ==================== */
-.banner-bg-image {
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  transition: opacity 1s ease, filter 1s ease;
-}
-
-/* Spring: Cherry blossoms and flower fields */
-.banner-season-spring .banner-bg-image {
-  background: 
-    radial-gradient(circle at 20% 80%, rgba(255, 182, 193, 0.6) 0%, transparent 25%),
-    radial-gradient(circle at 40% 85%, rgba(255, 218, 224, 0.5) 0%, transparent 20%),
-    radial-gradient(circle at 60% 90%, rgba(255, 192, 203, 0.6) 0%, transparent 22%),
-    radial-gradient(circle at 80% 88%, rgba(255, 220, 230, 0.5) 0%, transparent 18%),
-    radial-gradient(ellipse at 50% 70%, rgba(144, 238, 144, 0.3) 0%, transparent 40%),
-    linear-gradient(180deg, 
-      #87CEEB 0%, 
-      #B4E7F5 25%,
-      #D4F1F9 50%,
-      #E8F6E3 75%,
-      #C8E6C9 100%
-    );
-  filter: saturate(1.2) brightness(1.05);
-}
-
-/* Summer: Mountains and lakes */
-.banner-season-summer .banner-bg-image {
-  background:
-    radial-gradient(ellipse at 80% 40%, rgba(255, 255, 255, 0.4) 0%, transparent 30%),
-    radial-gradient(ellipse at 30% 35%, rgba(100, 149, 237, 0.2) 0%, transparent 35%),
-    linear-gradient(180deg,
-      rgba(135, 206, 250, 0.3) 0%,
-      transparent 40%
-    ),
-    linear-gradient(180deg,
-      #4A90E2 0%,
-      #5DA8E8 15%,
-      #87CEEB 35%,
-      #A8D8EA 55%,
-      #B8E6F0 70%,
-      #7EC8E3 85%,
-      #5BA3C5 100%
-    );
-  filter: saturate(1.15) brightness(1.1) contrast(1.05);
-}
-
-/* Autumn: Maple forest */
-.banner-season-autumn .banner-bg-image {
-  background:
-    radial-gradient(circle at 15% 80%, rgba(220, 38, 38, 0.4) 0%, transparent 20%),
-    radial-gradient(circle at 35% 85%, rgba(249, 115, 22, 0.4) 0%, transparent 18%),
-    radial-gradient(circle at 55% 82%, rgba(234, 179, 8, 0.4) 0%, transparent 22%),
-    radial-gradient(circle at 75% 88%, rgba(217, 70, 70, 0.4) 0%, transparent 19%),
-    radial-gradient(circle at 90% 85%, rgba(251, 146, 60, 0.4) 0%, transparent 17%),
-    linear-gradient(180deg,
-      #8B6914 0%,
-      #A67C38 15%,
-      #C68642 30%,
-      #D4924A 45%,
-      #B87333 60%,
-      #8B5A2B 75%,
-      #6B4423 90%,
-      #4A3518 100%
-    );
-  filter: saturate(1.3) brightness(1) contrast(1.1);
-}
-
-/* Winter: Snowy landscape */
-.banner-season-winter .banner-bg-image {
-  background:
-    radial-gradient(circle at 50% 90%, rgba(255, 255, 255, 0.6) 0%, transparent 40%),
-    radial-gradient(circle at 20% 85%, rgba(240, 248, 255, 0.5) 0%, transparent 25%),
-    radial-gradient(circle at 80% 88%, rgba(230, 244, 252, 0.5) 0%, transparent 28%),
-    radial-gradient(ellipse at 50% 40%, rgba(176, 196, 222, 0.3) 0%, transparent 50%),
-    linear-gradient(180deg,
-      #B0C4DE 0%,
-      #C8D8E8 20%,
-      #D4E4F0 40%,
-      #E0F0FA 60%,
-      #F0F8FF 80%,
-      #FFFFFF 100%
-    );
-  filter: saturate(0.8) brightness(1.15) contrast(1.05);
-}
-
-/* ==================== GRADIENT OVERLAY ==================== */
-.banner-gradient-overlay {
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.1) 0%,
-    rgba(0, 0, 0, 0.3) 100%
-  );
-  mix-blend-mode: multiply;
-  transition: background 0.8s ease;
-}
-
-.scene-night .banner-gradient-overlay {
-  background: linear-gradient(
-    to bottom,
-    rgba(0, 0, 20, 0.5) 0%,
-    rgba(0, 0, 40, 0.7) 100%
-  );
-}
-
-/* ==================== SVG OVERLAY ==================== */
-.banner-svg-overlay {
-  pointer-events: none;
+.banner-vignette {
+  background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.25) 100%);
   z-index: 2;
 }
 
-/* Season-specific trees visibility */
-.season-trees {
-  display: none;
+/* ==================== CONTENT ==================== */
+.banner-copy {
+  position: relative;
+  z-index: 10;
+  text-shadow: 0 2px 16px rgba(0,0,0,0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+}
+.banner-title {
+  letter-spacing: -0.03em;
+  text-shadow: 0 4px 30px rgba(0,0,0,0.5), 0 2px 8px rgba(0,0,0,0.4), 0 0 80px rgba(0,0,0,0.25);
+  text-align: center;
+}
+.banner-kicker {
+  text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+}
+.banner-line {
+  text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
 }
 
-.banner-season-spring .spring-summer-trees {
-  display: block;
-}
-
-.banner-season-summer .spring-summer-trees {
-  display: block;
-}
-
-.banner-season-autumn .autumn-trees {
-  display: block;
-}
-
-.banner-season-winter .winter-trees {
-  display: block;
-}
-
-/* Spring ground flowers */
-.spring-ground-flowers {
-  display: none;
-}
-
-.banner-season-spring .spring-ground-flowers {
-  display: block;
-}
-
-/* Sun visibility */
-.sun-group {
-  opacity: 1;
-  transition: opacity 1s ease;
-}
-
-.scene-night .sun-group {
-  opacity: 0;
-}
-
-/* Moon visibility */
-.moon-group {
-  opacity: 0;
-  transition: opacity 1s ease;
-}
-
-.scene-night .moon-group {
-  opacity: 1;
-}
-
-/* Stars */
-.stars-group {
-  opacity: 0;
-  transition: opacity 1.5s ease;
-}
-
-.scene-night .stars-group {
-  opacity: 1;
-}
-
-.star-twinkle {
-  animation: star-twinkle 8s ease-in-out infinite;
-}
-
-/* Clouds animation */
-.cloud {
-  animation: cloud-float 60s linear infinite;
-}
-
-.cloud-1 {
-  animation-duration: 70s;
-}
-
-.cloud-2 {
-  animation-duration: 85s;
-  animation-delay: -20s;
-}
-
-.cloud-3 {
-  animation-duration: 90s;
-  animation-delay: -40s;
-}
-
-/* Birds */
-.birds-layer {
-  color: rgba(0, 0, 0, 0.3);
-}
-
-.bird {
-  animation: bird-fly 8s ease-in-out infinite;
-}
-
-.bird-1 {
-  transform: translate(100px, 200px);
-  animation-duration: 10s;
-}
-
-.bird-2 {
-  transform: translate(300px, 180px);
-  animation-duration: 12s;
-  animation-delay: -3s;
-}
-
-.bird-3 {
-  transform: translate(500px, 220px);
-  animation-duration: 11s;
-  animation-delay: -6s;
-}
-
-/* ==================== PARTICLES ==================== */
-.particles-overlay {
-  z-index: 3;
-}
-
-.spring-petals, .summer-fireflies, .autumn-falling-leaves, .winter-snowflakes {
-  display: none;
-}
-
-.banner-season-spring .spring-petals {
-  display: block;
-}
-
-.banner-season-summer .summer-fireflies {
-  display: block;
-}
-
-.banner-season-autumn .autumn-falling-leaves {
-  display: block;
-}
-
-.banner-season-winter .winter-snowflakes {
-  display: block;
-}
-
-/* Petals */
-.petal {
-  position: absolute;
-  top: -20px;
-  width: 10px;
-  height: 10px;
-  background: radial-gradient(ellipse, #FFB6C1, #FF69B4);
-  border-radius: 50% 0 50% 0;
-  opacity: 0;
-  animation: petal-fall 15s ease-in-out infinite;
-}
-
-/* Fireflies */
-.firefly {
-  position: absolute;
-  width: 5px;
-  height: 5px;
-  background: #FFFF00;
-  border-radius: 50%;
-  box-shadow: 0 0 10px #FFFF00, 0 0 20px rgba(255, 255, 0, 0.5);
-  opacity: 0;
-  animation: firefly-glow 4s ease-in-out infinite;
-}
-
-/* Falling leaves */
-.falling-leaf {
-  position: absolute;
-  top: -20px;
-  width: 15px;
-  height: 15px;
-  background: linear-gradient(135deg, #D2691E 0%, #8B4513 100%);
-  clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-  opacity: 0;
-  animation: leaf-fall 14s ease-in-out infinite;
-}
-
-/* Snowflakes */
-.snowflake {
-  position: absolute;
-  top: -20px;
-  width: 8px;
-  height: 8px;
-  background: white;
-  border-radius: 50%;
-  box-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
-  opacity: 0;
-  animation: snowflake-fall 12s linear infinite;
-}
-
-/* ==================== ATMOSPHERIC EFFECTS ==================== */
-.atmospheric-effects {
-  z-index: 4;
-  background: radial-gradient(
-    ellipse at 80% 20%,
-    rgba(255, 255, 200, 0.1) 0%,
-    transparent 50%
-  );
-  transition: opacity 1s ease;
-}
-
-.scene-night .atmospheric-effects {
-  background: radial-gradient(
-    ellipse at 20% 20%,
-    rgba(180, 180, 220, 0.05) 0%,
-    transparent 50%
-  );
-}
-
-/* ==================== TIME OF DAY VARIATIONS ==================== */
-/* Sunrise */
-.scene-sunrise .banner-bg-image {
-  filter: saturate(1.3) brightness(0.9) hue-rotate(-10deg) !important;
-}
-
-.scene-sunrise .banner-gradient-overlay {
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 140, 0, 0.2) 0%,
-    rgba(255, 69, 0, 0.3) 100%
-  );
-}
-
-/* Morning */
-.scene-morning .banner-bg-image {
-  filter: saturate(1.1) brightness(1.1) !important;
-}
-
-/* Noon */
-.scene-noon .banner-bg-image {
-  filter: saturate(1.2) brightness(1.15) contrast(1.05) !important;
-}
-
-/* Evening */
-.scene-evening .banner-bg-image {
-  filter: saturate(1.1) brightness(0.85) hue-rotate(10deg) !important;
-}
-
-.scene-evening .banner-gradient-overlay {
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 140, 0, 0.15) 0%,
-    rgba(139, 69, 19, 0.3) 100%
-  );
-}
-
-/* Sunset */
-.scene-sunset .banner-bg-image {
-  filter: saturate(1.4) brightness(0.7) contrast(1.1) hue-rotate(15deg) !important;
-}
-
-.scene-sunset .banner-gradient-overlay {
-  background: linear-gradient(
-    to bottom,
-    rgba(139, 0, 139, 0.3) 0%,
-    rgba(255, 69, 0, 0.4) 100%
-  );
-}
-
-/* Night */
-.scene-night .banner-bg-image {
-  filter: saturate(0.5) brightness(0.3) contrast(1.1) hue-rotate(-10deg) !important;
-}
-
-/* ==================== TEXT STYLING ==================== */
 .solar-term-badge {
   display: inline-block;
-  padding: 0.2rem 0.6rem;
+  padding: 0.35rem 0.9rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(10px);
+  background: rgba(255,255,255,0.22);
+  backdrop-filter: blur(16px);
   font-size: 0.75rem;
   font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.28);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
 }
 
-.banner-secondary {
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
+.banner-ghost {
+  border: 1px solid rgba(255,255,255,0.4);
+  background: rgba(255,255,255,0.18);
+  backdrop-filter: blur(16px);
+  transition: all 0.3s ease;
+}
+.banner-ghost:hover {
+  background: rgba(255,255,255,0.32);
+  border-color: rgba(255,255,255,0.55);
+  transform: translateY(-2px);
 }
 
-.banner-secondary:hover {
-  background: rgba(255, 255, 255, 0.25);
+.copy-swap-enter-active, .copy-swap-leave-active {
+  transition: opacity 260ms ease, transform 260ms ease;
 }
+.copy-swap-enter-from { opacity: 0; transform: translateY(0.5rem); }
+.copy-swap-leave-to { opacity: 0; transform: translateY(-0.4rem); }
 
-.copy-swap-enter-active,
-.copy-swap-leave-active {
-  transition: opacity 220ms ease, transform 220ms ease;
+
+/* ==================== STAR TOOLTIP ==================== */
+.star-tooltip {
+  backdrop-filter: blur(20px) saturate(140%);
+  background: rgba(10, 14, 30, 0.72);
+  border: 1px solid rgba(180, 200, 255, 0.25);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(120, 160, 255, 0.15);
 }
+.star-tooltip p:first-child { color: #dfe8ff; }
+.star-tooltip p:last-child { color: rgba(220, 228, 255, 0.85); }
+.star-tip-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem; height: 1.4rem;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.7);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.star-tip-close:hover { background: rgba(255,255,255,0.25); color: #fff; }
 
-.copy-swap-enter-from {
+.star-tip-enter-active, .star-tip-leave-active {
+  transition: opacity 0.3s ease, transform 0.3s cubic-bezier(.22,.8,.25,1);
+}
+.star-tip-enter-from, .star-tip-leave-to {
   opacity: 0;
-  transform: translateY(0.35rem);
+  transform: translate(-50%, -10px) scale(0.95);
+}
+.star-tip-enter-to, .star-tip-leave-from {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
 }
 
-.copy-swap-leave-to {
-  opacity: 0;
-  transform: translateY(-0.25rem);
+/* ==================== SCROLL CUE ==================== */
+.scroll-cue { animation: cue-fade 2.2s ease-in-out infinite; background: none; border: 0; padding: 0; cursor: pointer; }
+.scroll-cue:focus-visible { outline: 2px solid rgba(255,255,255,0.7); outline-offset: 6px; border-radius: 999px; }
+.cue-line {
+  width: 2px; height: 44px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.9), transparent);
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+}
+.cue-line::after {
+  content: '';
+  position: absolute;
+  top: -50%; left: 0;
+  width: 100%; height: 50%;
+  background: linear-gradient(to bottom, transparent, #fff);
+  animation: cue-drop 2s ease-in-out infinite;
 }
 
-/* ==================== ANIMATIONS ==================== */
-@keyframes cloud-float {
-  from {
-    transform: translateX(-200px);
-  }
-  to {
-    transform: translateX(calc(100% + 200px));
-  }
+@keyframes cue-fade {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+@keyframes cue-drop {
+  0% { top: -50%; }
+  100% { top: 110%; }
 }
 
-@keyframes bird-fly {
-  0%, 100% {
-    transform: translateX(0) translateY(0);
-  }
-  50% {
-    transform: translateX(100px) translateY(-20px);
-  }
+/* ==================== 景深 / 光效 ==================== */
+.banner-scene {
+  inset: -8%;
+  will-change: transform;
+  transform-origin: 50% 62%;
+}
+.banner-content {
+  will-change: transform, opacity;
 }
 
-@keyframes star-twinkle {
-  0%, 100% {
-    opacity: 0.3;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.2);
-  }
+/* 大气底色 + 明暗过渡，让远山“退”进去 */
+.scene-grading {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 78% at 50% 6%, var(--banner-sun-glow, rgba(255, 240, 200, 0.16)), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 32%, rgba(6, 10, 22, 0.30) 100%);
+  mix-blend-mode: soft-light;
 }
 
-@keyframes petal-fall {
-  0% {
-    opacity: 0;
-    transform: translateY(-20px) rotate(0deg);
-  }
-  10% {
-    opacity: 0.8;
-  }
-  90% {
-    opacity: 0.3;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(calc(100vh + 50px)) rotate(360deg) translateX(100px);
-  }
+/* 体积光：斜向光带，夜晚几乎收掉 */
+.scene-shafts {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  opacity: 0.32;
+  mix-blend-mode: screen;
+  background: repeating-linear-gradient(
+    102deg,
+    rgba(255, 255, 255, 0) 0 58px,
+    rgba(255, 255, 255, 0.10) 58px 88px,
+    rgba(255, 255, 255, 0) 88px 176px
+  );
+  -webkit-mask-image: radial-gradient(68% 58% at 72% 8%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(68% 58% at 72% 8%, #000 0%, transparent 72%);
+  animation: shaft-drift 20s ease-in-out infinite alternate;
+}
+.scene-shafts.period-night { opacity: 0.08; }
+.scene-shafts.period-sunrise,
+.scene-shafts.period-sunset { opacity: 0.52; }
+@keyframes shaft-drift {
+  from { transform: translate3d(-2%, 0, 0); }
+  to { transform: translate3d(2%, 1.5%, 0); }
 }
 
-@keyframes firefly-glow {
-  0%, 100% {
-    opacity: 0.2;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.2);
-  }
+/* 前景散景：失焦光斑做出景深“前层” */
+.scene-bokeh {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(16px);
+  opacity: 0.30;
+  background: radial-gradient(circle at 34% 32%, rgba(255, 255, 255, 0.92), var(--banner-season-accent, #fff) 52%, transparent 72%);
+  animation: orb-float 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.o1 { width: 130px; height: 130px; left: 6%;  top: 60%; animation-duration: 18s; }
+.o2 { width: 72px;  height: 72px;  right: 11%; top: 32%; opacity: 0.24; animation-duration: 13s; }
+.o3 { width: 190px; height: 190px; left: 66%; top: 68%; opacity: 0.14; filter: blur(30px); animation-duration: 23s; }
+.o4 { width: 44px;  height: 44px;  left: 21%; top: 24%; opacity: 0.20; animation-duration: 11s; }
+.o5 { width: 96px;  height: 96px;  right: 26%; top: 76%; opacity: 0.13; filter: blur(26px); animation-duration: 20s; }
+.o6 { width: 32px;  height: 32px;  left: 45%; top: 16%; opacity: 0.26; animation-duration: 9s; }
+@keyframes orb-float {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(18px, -26px, 0) scale(1.12); }
 }
 
-@keyframes leaf-fall {
-  0% {
-    opacity: 0;
-    transform: translateY(-20px) rotate(0deg);
-  }
-  10% {
-    opacity: 0.9;
-  }
-  90% {
-    opacity: 0.4;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(calc(100vh + 50px)) rotate(720deg) translateX(-100px);
-  }
+/* 极轻颗粒，去掉数码感 */
+.scene-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.6'/></svg>");
+  background-size: 160px 160px;
 }
 
-@keyframes snowflake-fall {
-  0% {
-    opacity: 0;
-    transform: translateY(-20px) rotate(0deg);
-  }
-  10% {
-    opacity: 0.9;
-  }
-  90% {
-    opacity: 0.5;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(calc(100vh + 50px)) rotate(360deg) translateX(50px);
-  }
+.scroll-cue {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 
-@keyframes water-shimmer {
-  0%, 100% {
-    opacity: 0.2;
-    transform: scaleX(1);
-  }
-  50% {
-    opacity: 0.5;
-    transform: scaleX(1.2);
-  }
+/* ==================== 景深 / 光效分层 ==================== */
+.banner-scene {
+  position: absolute;
+  inset: -8%;
+  will-change: transform;
+}
+.banner-content {
+  will-change: transform, opacity;
+}
+.banner-canvas { filter: saturate(1.06) contrast(1.03); }
+
+/* 大气色 grading：上方暖光 + 底部压暗，加强远近层次 */
+.scene-grading {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 50% 6%, var(--banner-sun-glow, rgba(255, 240, 200, 0.18)), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 34%, rgba(0, 0, 0, 0.30) 100%);
+  mix-blend-mode: soft-light;
 }
 
-@keyframes water-ripple {
-  0% {
-    r: 10;
-    opacity: 0.4;
-  }
-  100% {
-    r: 40;
-    opacity: 0;
-  }
+/* 体积光：斜向光束，夜间隔弱、日出日落增强 */
+.scene-shafts {
+  position: absolute; inset: -25%; pointer-events: none; opacity: 0.34;
+  background: repeating-linear-gradient(102deg,
+    rgba(255,255,255,0) 0 62px,
+    rgba(255,255,255,0.10) 62px 96px,
+    rgba(255,255,255,0) 96px 190px);
+  -webkit-mask-image: radial-gradient(72% 62% at 72% 6%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(72% 62% at 72% 6%, #000 0%, transparent 72%);
+  mix-blend-mode: screen;
+  animation: shaft-drift 20s ease-in-out infinite alternate;
+}
+.scene-shafts.period-night { opacity: 0.08; }
+.scene-shafts.period-sunrise, .scene-shafts.period-sunset { opacity: 0.55; }
+.scene-shafts.period-noon { opacity: 0.42; }
+@keyframes shaft-drift {
+  from { transform: translate3d(-2%, 0, 0); }
+  to { transform: translate3d(2%, 1.5%, 0); }
 }
 
-.water-shimmer {
-  animation: water-shimmer 4s ease-in-out infinite;
+/* 前景虚焦光斑：模拟大光圈景深 */
+.scene-bokeh { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.orb {
+  position: absolute; border-radius: 50%; opacity: 0.32;
+  background: radial-gradient(circle at 34% 32%,
+    rgba(255,255,255,0.95),
+    var(--banner-season-accent, #fff) 52%,
+    transparent 72%);
+  filter: blur(16px);
+  animation: orb-float 16s ease-in-out infinite alternate;
+}
+.o1 { width: 130px; height: 130px; left: 7%;  top: 60%; animation-duration: 18s; }
+.o2 { width: 72px;  height: 72px;  right: 11%; top: 33%; opacity: 0.26; animation-duration: 13s; }
+.o3 { width: 190px; height: 190px; left: 66%; top: 68%; opacity: 0.16; filter: blur(28px); animation-duration: 23s; }
+.o4 { width: 44px;  height: 44px;  left: 23%; top: 25%; opacity: 0.22; animation-duration: 11s; }
+.o5 { width: 96px;  height: 96px;  right: 23%; top: 74%; opacity: 0.14; filter: blur(24px); animation-duration: 19s; }
+.o6 { width: 32px;  height: 32px;  left: 45%; top: 16%; opacity: 0.28; animation-duration: 9s; }
+@keyframes orb-float {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(18px, -26px, 0) scale(1.12); }
 }
 
-.water-ripple {
-  animation: water-ripple 3s ease-out infinite;
-}
-
-/* Summer snow caps visibility */
-.summer-snow-caps {
-  display: none;
-}
-
-.banner-season-summer .summer-snow-caps {
-  display: block;
+/* 胶片颗粒：压掉渐变色带，增加质感 */
+.scene-grain {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.05; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='0.55'/></svg>");
+  background-size: 160px 160px;
 }
 
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 768px) {
-  .particles-overlay {
-    display: none;
-  }
-  
-  .birds-layer {
-    display: none;
-  }
+  .banner-title { font-size: 2.75rem; }
+  .banner-copy { max-width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .banner-title { font-size: 2.25rem; }
+}
+
+@media (max-width: 640px) {
+  .home-banner { --home-nav-h: 4.625rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .scroll-cue { display: none; }
+  .orb, .scene-shafts { animation: none !important; }
+}
+
+/* 移动端：去掉高开销的滤镜/混合模式与动画，滚动优先流畅 */
+@media (max-width: 768px) {
+  .banner-canvas { filter: none; }
+  .scene-grading { mix-blend-mode: normal; opacity: 0.9; }
+  .scene-grain { display: none; }
+  .scene-bokeh .o3, .scene-bokeh .o5 { display: none; }
+  .orb { animation: none; filter: blur(12px); }
+  .scene-shafts { animation: none; opacity: 0.2; }
+  .banner-scene { will-change: auto; }
 }
 </style>

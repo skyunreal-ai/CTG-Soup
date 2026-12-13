@@ -54,8 +54,6 @@
   --banner-lotus-flower: #f9a8d4;
   --banner-village-roof: #8b4513;
   --banner-village-wall: #d4a574;
-  --banner-willow-trunk: #5a3a1a;
-  --banner-willow-leaf: #4ade80;
   --banner-maple-red: #dc2626;
   --banner-maple-orange: #ea580c;
   --banner-maple-gold: #d97706;
@@ -108,8 +106,6 @@
   --banner-lotus-flower: #f9a8d4;
   --banner-village-roof: #8b4513;
   --banner-village-wall: #d4a574;
-  --banner-willow-trunk: #5a3a1a;
-  --banner-willow-leaf: #86efac;
   --banner-maple-red: #dc2626;
   --banner-maple-orange: #ea580c;
   --banner-maple-gold: #d97706;
@@ -134,8 +130,6 @@
   --banner-lotus-flower: #f9a8d4;
   --banner-village-roof: #8b4513;
   --banner-village-wall: #d4a574;
-  --banner-willow-trunk: #5a3a1a;
-  --banner-willow-leaf: #4ade80;
   --banner-maple-red: #dc2626;
   --banner-maple-orange: #ea580c;
   --banner-maple-gold: #d97706;
@@ -160,8 +154,6 @@
   --banner-lotus-flower: #ff6b6b;
   --banner-village-roof: #5a3020;
   --banner-village-wall: #b8956a;
-  --banner-willow-trunk: #5a3a1a;
-  --banner-willow-leaf: #d4a017;
   --banner-maple-red: #dc2626;
   --banner-maple-orange: #ea580c;
   --banner-maple-gold: #d97706;
@@ -186,8 +178,6 @@
   --banner-lotus-flower: #d5dbe0;
   --banner-village-roof: #5a5a5a;
   --banner-village-wall: #a0a8b0;
-  --banner-willow-trunk: #5a5a5a;
-  --banner-willow-leaf: #a0a8b0;
   --banner-maple-red: #991b1b;
   --banner-maple-orange: #7c2d12;
   --banner-maple-gold: #854d0e;
@@ -945,4 +935,260 @@ html {
     display: none;
   }
 
+}
+
+
+/* ==================== UI ENHANCEMENTS ==================== */
+/* Elevated glass card */
+.glass-card {
+  box-shadow: 0 10px 32px rgba(15, 23, 42, 0.08), 0 3px 10px rgba(15, 23, 42, 0.04);
+}
+.glass-card-interactive:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.14), 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+.dark .glass-card-interactive:hover {
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.32);
+}
+
+/* Enhanced liquid-primary */
+.liquid-primary {
+  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.3), 0 2px 8px rgba(2, 132, 199, 0.15);
+  transition: transform 0.28s cubic-bezier(.2, .75, .25, 1), box-shadow 0.28s ease, background-color 0.28s ease;
+}
+.liquid-primary:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 10px 28px rgba(2, 132, 199, 0.4), 0 4px 12px rgba(2, 132, 199, 0.2);
+}
+.liquid-primary:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: 0 3px 12px rgba(2, 132, 199, 0.25);
+}
+.dark .liquid-primary {
+  box-shadow: 0 6px 22px rgba(56, 189, 248, 0.25), 0 2px 10px rgba(56, 189, 248, 0.12);
+}
+.dark .liquid-primary:hover {
+  box-shadow: 0 10px 32px rgba(56, 189, 248, 0.35), 0 4px 14px rgba(56, 189, 248, 0.18);
+}
+
+/* Smooth page transitions */
+.route-fade-enter-active, .route-fade-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.route-fade-enter-from { opacity: 0; transform: translateY(8px); }
+.route-fade-leave-to { opacity: 0; transform: translateY(-4px); }
+
+/* Skeleton uses existing glass-skeleton animation above */
+
+/* Nav link hover */
+.nav-icon-button {
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.nav-icon-button:hover {
+  transform: translateY(-1px);
+}
+
+/* Tag/badge refinement */
+.rounded-md, .rounded-full {
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Focus visible global */
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--liquid-accent) 70%, white);
+  outline-offset: 2px;
+}
+
+/* ===================== 液态玻璃精修 ===================== */
+/* 浮动导航：清透底色 + 顶部高光 + 边缘渐变描边 */
+.glass-nav-floating {
+  position: relative;
+  border-color: color-mix(in srgb, var(--glass-border) 62%, rgba(147, 197, 253, .55));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--glass-nav) 82%, #ffffff 18%) 0%, var(--glass-nav) 46%, color-mix(in srgb, var(--glass-nav) 92%, #dbeafe 8%) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .85),
+    inset 0 -1px 0 rgba(15, 23, 42, .04),
+    0 2px 6px rgba(15, 23, 42, .04),
+    0 14px 40px -12px rgba(15, 23, 42, .18);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+.glass-nav-floating::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(112deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0) 68%, rgba(255, 255, 255, .28) 100%);
+  opacity: .5;
+  mix-blend-mode: screen;
+}
+.dark .glass-nav-floating {
+  background: linear-gradient(180deg, rgba(38, 44, 58, .82) 0%, rgba(22, 27, 38, .86) 60%, rgba(17, 22, 32, .9) 100%);
+  border-color: rgba(148, 163, 184, .22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 16px 44px -14px rgba(0, 0, 0, .65);
+}
+.dark .glass-nav-floating::after { opacity: .22; }
+
+/* 侧栏抽屉：更接近“液态玻璃”——有色环境光、边缘高光、层次更清楚 */
+.glass-drawer {
+  border-color: color-mix(in srgb, var(--glass-border) 55%, rgba(147, 197, 253, .6));
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgba(96, 165, 250, .18), transparent 58%),
+    radial-gradient(90% 60% at 0% 100%, rgba(45, 212, 191, .12), transparent 55%),
+    linear-gradient(165deg, rgba(255, 255, 255, .64) 0%, rgba(248, 250, 252, .56) 42%, rgba(239, 246, 255, .6) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    inset 1px 0 0 rgba(255, 255, 255, .65),
+    inset 0 0 0 1px rgba(255, 255, 255, .18),
+    -1.5rem .5rem 4.5rem -1rem rgba(15, 23, 42, .35),
+    0 1.75rem 5rem -1.5rem rgba(30, 64, 175, .25);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+}
+.dark .glass-drawer {
+  border-color: rgba(148, 163, 184, .26);
+  background:
+    radial-gradient(120% 70% at 100% 0%, rgba(59, 130, 246, .22), transparent 60%),
+    radial-gradient(90% 60% at 0% 100%, rgba(20, 184, 166, .12), transparent 55%),
+    linear-gradient(165deg, rgba(30, 36, 50, .9) 0%, rgba(17, 22, 33, .92) 55%, rgba(12, 17, 27, .94) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    inset 1px 0 0 rgba(255, 255, 255, .06),
+    -1.5rem .5rem 5rem -1rem rgba(0, 0, 0, .8);
+}
+
+/* 抽屉遮罩：轻微模糊 + 冷色，过渡更顺滑 */
+.mobile-drawer-backdrop {
+  background: rgba(9, 14, 26, .32);
+  -webkit-backdrop-filter: blur(3px) saturate(120%);
+  backdrop-filter: blur(3px) saturate(120%);
+}
+.dark .mobile-drawer-backdrop { background: rgba(0, 0, 0, .48); }
+
+/* 抽屉内的分组与链接 */
+.mobile-drawer-section {
+  border-bottom-color: color-mix(in srgb, var(--border) 55%, transparent);
+}
+.mobile-drawer-heading {
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-size: 10px;
+  font-weight: 800;
+  color: color-mix(in srgb, var(--text-muted, #94a3b8) 88%, #64748b);
+}
+.mobile-drawer-link {
+  position: relative;
+  border-radius: .85rem;
+  padding: .62rem .75rem;
+  border: 1px solid transparent;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.mobile-drawer-link:hover {
+  transform: translateX(2px);
+  background: color-mix(in srgb, #3b82f6 9%, transparent);
+  border-color: color-mix(in srgb, #3b82f6 18%, transparent);
+  color: #1d4ed8;
+}
+.mobile-drawer-link-active {
+  background: linear-gradient(120deg, rgba(59, 130, 246, .16), rgba(14, 165, 233, .1));
+  border-color: rgba(59, 130, 246, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6);
+  color: #1d4ed8;
+  font-weight: 700;
+}
+.dark .mobile-drawer-link:hover { color: #93c5fd; background: rgba(59, 130, 246, .16); border-color: rgba(96, 165, 250, .22); }
+.dark .mobile-drawer-link-active {
+  background: linear-gradient(120deg, rgba(59, 130, 246, .28), rgba(14, 165, 233, .16));
+  border-color: rgba(96, 165, 250, .35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+  color: #bfdbfe;
+}
+
+/* 其余玻璃面：统一高光与描边，避免灰蒙蒙 */
+.glass-panel {
+  border-color: color-mix(in srgb, var(--glass-border) 70%, rgba(147, 197, 253, .28));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 38%),
+    var(--glass-panel);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.glass-control {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 60%),
+    var(--glass-control);
+}
+.glass-control:hover { border-color: color-mix(in srgb, var(--liquid-accent) 35%, var(--border)); }
+.glass-popover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 42%),
+    var(--glass-popover);
+}
+
+/* 抽屉顶部搜索区与主题卡：去掉嵌套灰块 */
+.mobile-drawer-panel .glass-card,
+.mobile-drawer-panel .surface-card {
+  background: color-mix(in srgb, var(--surface, #fff) 55%, transparent);
+  border-color: color-mix(in srgb, var(--border) 70%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+
+/* 侧栏滚动不穿透到页面 */
+.mobile-drawer-panel { overscroll-behavior: contain; touch-action: pan-y; }
+.mobile-drawer-panel > * { min-height: 0; }
+.mobile-drawer-backdrop { touch-action: none; overscroll-behavior: none; }
+
+
+/* 顶部导航：更通透的液态玻璃（覆盖前面的高不透明度版本） */
+.glass-nav-floating {
+  border-color: color-mix(in srgb, var(--glass-border) 55%, rgba(255, 255, 255, .65));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.34) 55%, rgba(255, 255, 255, 0.42) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .9),
+    inset 0 -1px 0 rgba(255, 255, 255, .25),
+    0 10px 30px -14px rgba(15, 23, 42, .35);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  backdrop-filter: blur(28px) saturate(200%);
+}
+.dark .glass-nav-floating {
+  border-color: rgba(255, 255, 255, .12);
+  background:
+    linear-gradient(180deg, rgba(38, 43, 54, 0.58) 0%, rgba(20, 23, 30, 0.4) 60%, rgba(20, 23, 30, 0.5) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .13),
+    0 12px 34px -14px rgba(0, 0, 0, .7);
+}
+.glass-nav-floating::after {
+  background: linear-gradient(110deg, rgba(255, 255, 255, .5) 0%, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, .22) 100%);
+}
+.dark .glass-nav-floating::after {
+  background: linear-gradient(110deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, 0) 32%, rgba(255, 255, 255, 0) 74%, rgba(255, 255, 255, .08) 100%);
+}
+
+
+/* 深色主题：玻璃面统一收白，避免发灰/泛白 */
+.dark .glass-panel {
+  border-color: color-mix(in srgb, var(--glass-border) 80%, rgba(96, 165, 250, .18));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .06) 0%, rgba(255, 255, 255, 0) 40%),
+    var(--glass-panel);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.dark .glass-control {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 62%),
+    var(--glass-control);
+}
+.dark .glass-popover {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 44%),
+    var(--glass-popover);
+}
+.dark .mobile-drawer-panel .glass-card,
+.dark .mobile-drawer-panel .surface-card {
+  background: color-mix(in srgb, var(--surface, #0b0f14) 62%, transparent);
+  border-color: rgba(148, 163, 184, .22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
 }

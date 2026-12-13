@@ -94,6 +94,29 @@
           </router-link>
         </div>
       </div>
+
+      <!-- 雨云友链 -->
+      <p class="mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-gray-500 dark:text-gray-500">
+        <a
+          href="https://www.rainyun.com/SkyJR_?s=ctgweb"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 transition hover:border-blue-300 hover:text-blue-600 dark:border-neutral-800 dark:hover:border-blue-800 dark:hover:text-blue-400"
+        >
+          <span class="font-semibold">雨云</span>
+          <span class="opacity-70">本站由雨云提供计算服务</span>
+        </a>
+          <a
+            href="https://ltda.wikidot.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 px-3 py-1.5 transition hover:border-blue-300 hover:text-blue-600 dark:border-neutral-800 dark:hover:border-blue-800 dark:hover:text-blue-400"
+          >
+            <span class="font-semibold">小乌龟侦探社</span>
+            <span class="opacity-70">记录已知 · 解明未知</span>
+          </a>
+      </p>
+
     </div>
   </main>
 </template>

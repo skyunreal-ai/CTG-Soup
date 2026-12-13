@@ -60,6 +60,18 @@ def create_announcement(
     return announcement
 
 
+@router.get("/{announcement_id}", response_model=AnnouncementResponse)
+def get_announcement(
+    announcement_id: int,
+    db: Session = Depends(get_db),
+):
+    _expire_stale(db)
+    announcement = db.get(Announcement, announcement_id)
+    if announcement is None or announcement.status != AnnouncementStatus.PUBLISHED:
+        raise HTTPException(status_code=404, detail="公告不存在")
+    return announcement
+
+
 @router.put("/{announcement_id}", response_model=AnnouncementResponse)
 def update_announcement(
     announcement_id: int,

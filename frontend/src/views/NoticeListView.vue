@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { PencilSquareIcon, ClockIcon } from '@heroicons/vue/24/outline'
-import http from '@/api/http'
+import { ClockIcon, MegaphoneIcon, PencilSquareIcon } from '@heroicons/vue/24/outline'
+import { announcementsApi } from '@/api/announcements'
 import { useAuthStore } from '@/stores/auth'
 import { extractApiError } from '@/utils/auth'
 import { formatChinaDateTime } from '@/utils/datetime'
-import type { PageResult, Post } from '@/types'
+import type { Announcement } from '@/types'
 
 const router = useRouter()
 const authStore = useAuthStore()
-const notices = ref<Post[]>([])
+const notices = ref<Announcement[]>([])
 const loading = ref(true)
 const error = ref('')
 const page = ref(1)
@@ -19,25 +19,17 @@ const totalPages = ref(1)
 const canCreate = computed(() => Boolean(authStore.user && (authStore.user.role === 'admin' || authStore.user.role === 'root')))
 const isAdmin = computed(() => Boolean(authStore.user && (authStore.user.role === 'admin' || authStore.user.role === 'root')))
 
-const stripHtml = (text: string): string => {
-  const tmp = document.createElement('div')
-  tmp.innerHTML = text
-  return tmp.textContent || tmp.innerText || ''
+function publishedAt(item: Announcement) {
+  return formatChinaDateTime(item.published_at || item.created_at)
 }
 
 async function load() {
   loading.value = true
   error.value = ''
   try {
-    const result = await http.get<PageResult<Post>>('/posts', {
-      params: {
-        page: page.value,
-        page_size: 10,
-        sort_by: 'created_at',
-      },
-    })
+    const result = await announcementsApi.list({ page: page.value, page_size: 10 })
     notices.value = result.data.items || []
-    totalPages.value = result.data.total_pages || 1
+    totalPages.value = Math.max(result.data.total_pages || 1, 1)
   } catch (cause) {
     error.value = extractApiError(cause, '公告栏暂时无法加载')
   } finally {
@@ -91,30 +83,27 @@ onMounted(load)
       <template v-else>
         <ul class="flex flex-col gap-3">
           <li v-for="notice in notices" :key="notice.id">
-            <router-link
-              :to="`/posts/${notice.id}`"
-              class="block glass-card p-5 transition hover:border-sky-300 dark:hover:border-slate-500"
-            >
+            <div class="glass-card p-5 transition hover:border-sky-300 dark:hover:border-slate-500">
               <div class="flex items-start justify-between gap-4">
-                <div class="min-w-0 flex-1">
-                  <h2 class="text-lg font-bold leading-tight text-slate-900 dark:text-white hover:text-sky-600 dark:hover:text-sky-400">
-                    {{ notice.title }}
+                <router-link :to="`/posts/${notice.id}`" class="min-w-0 flex-1">
+                  <h2 class="flex flex-wrap items-center gap-2 text-lg font-bold leading-tight text-slate-900 hover:text-sky-600 dark:text-white dark:hover:text-sky-400">
+                    <span v-if="notice.priority > 0" class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-300">
+                      <MegaphoneIcon class="h-3 w-3" aria-hidden="true" />
+                      置顶
+                    </span>
+                    <span class="break-words">{{ notice.title }}</span>
                   </h2>
                   <p class="mt-2 line-clamp-2 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                    {{ stripHtml(notice.content) }}
+                    {{ notice.content }}
                   </p>
                   <div class="mt-3 flex items-center gap-2 text-xs text-slate-400">
                     <ClockIcon class="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{{ notice.author?.username ?? '管理员' }}</span>
+                    <span>官方公告</span>
                     <span>·</span>
-                    <span>{{ formatChinaDateTime(notice.created_at) }}</span>
+                    <span>{{ publishedAt(notice) }}</span>
                   </div>
-                </div>
-                <span
-                  v-if="isAdmin && (notice.author_uid === authStore.user?.uid || authStore.user?.role === 'admin' || authStore.user?.role === 'root')"
-                  class="flex-shrink-0"
-                  @click.prevent="router.push(`/posts/${notice.id}/edit`)"
-                >
+                </router-link>
+                <span v-if="isAdmin" class="flex-shrink-0">
                   <button
                     type="button"
                     class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.88)] hover:bg-slate-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-slate-300 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
@@ -125,7 +114,7 @@ onMounted(load)
                   </button>
                 </span>
               </div>
-            </router-link>
+            </div>
           </li>
         </ul>
 

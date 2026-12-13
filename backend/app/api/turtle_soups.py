@@ -87,6 +87,7 @@ def _comment_payload(
         "author": _author(db, comment.author_uid),
         "parent_id": comment.parent_id,
         "created_at": comment.created_at,
+        "like_count": comment.like_count,
         "replies": replies or [],
         "mentions": mention_refs(db, MentionTargetType.COMMENT, comment.id),
     }
@@ -929,3 +930,33 @@ def set_interaction(soup_id: int, kind: str, data: InteractionInput, current_use
     db.commit()
     active_record = db.exec(select(model).where(model.user_uid == current_user.uid, model.target_type == "soup", model.target_id == soup_id)).first() is not None
     return {"is_liked": kind == "like" and active_record, "is_favorited": kind == "favorite" and active_record, "like_count": soup.like_count, "favorite_count": soup.favorite_count}
+
+
+@router.post("/{soup_id}/comments/{comment_id}/like")
+def toggle_comment_like(
+    soup_id: int,
+    comment_id: int,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    comment = db.get(Comment, comment_id)
+    if comment is None or comment.target_type != CommentTargetType.SOUP or comment.target_id != soup_id:
+        raise HTTPException(status_code=404, detail="评论不存在")
+    existing = db.exec(
+        select(Like).where(
+            Like.user_uid == current_user.uid,
+            Like.target_type == LikeTargetType.COMMENT,
+            Like.target_id == comment_id,
+        )
+    ).first()
+    if existing:
+        db.delete(existing)
+        liked = False
+    else:
+        db.add(Like(user_uid=current_user.uid, target_type=LikeTargetType.COMMENT, target_id=comment_id))
+        liked = True
+    db.flush()
+    comment.like_count = len(db.exec(select(Like).where(Like.target_type == LikeTargetType.COMMENT, Like.target_id == comment_id)).all())
+    db.add(comment)
+    db.commit()
+    return {"liked": liked, "like_count": comment.like_count}

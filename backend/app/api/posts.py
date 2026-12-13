@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlmodel import Session, select
 
 from app.api.auth import get_current_active_user, get_optional_current_user
-from app.models.database import Comment, CommentTargetType, MentionTargetType, OperationLog, Post, User, get_db
+from app.models.database import Comment, CommentTargetType, Like, LikeTargetType, MentionTargetType, OperationLog, Post, User, get_db
 from app.schemas.community import (
     PostCommentCreate,
     PostCommentPageResponse,
@@ -69,6 +69,7 @@ def _comment_payload(
         "parent_id": comment.parent_id,
         "mentions": mention_refs(db, MentionTargetType.COMMENT, comment.id),
         "created_at": comment.created_at,
+        "like_count": comment.like_count,
         "replies": replies or [],
     }
 
@@ -339,3 +340,33 @@ def delete_post_comment(
         details={"post_id": post.id, "deleted_count": len(comments)},
     ))
     db.commit()
+
+
+@router.post("/{post_id}/comments/{comment_id}/like")
+def toggle_post_comment_like(
+    post_id: int,
+    comment_id: int,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    comment = db.get(Comment, comment_id)
+    if comment is None or comment.target_type != CommentTargetType.POST or comment.target_id != post_id:
+        raise HTTPException(status_code=404, detail="评论不存在")
+    existing = db.exec(
+        select(Like).where(
+            Like.user_uid == current_user.uid,
+            Like.target_type == LikeTargetType.COMMENT,
+            Like.target_id == comment_id,
+        )
+    ).first()
+    if existing:
+        db.delete(existing)
+        liked = False
+    else:
+        db.add(Like(user_uid=current_user.uid, target_type=LikeTargetType.COMMENT, target_id=comment_id))
+        liked = True
+    db.flush()
+    comment.like_count = len(db.exec(select(Like).where(Like.target_type == LikeTargetType.COMMENT, Like.target_id == comment_id)).all())
+    db.add(comment)
+    db.commit()
+    return {"liked": liked, "like_count": comment.like_count}

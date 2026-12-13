@@ -694,6 +694,7 @@ onUnmounted(stopUpdatePolling)
       <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 class="section-title text-3xl">管理后台</h1>
         <div class="flex flex-wrap gap-2">
+          <router-link class="btn-secondary" to="/admin/ltda">LTDA 镜像</router-link>
           <router-link v-if="auth.isRoot" class="btn-secondary" :to="{ path: '/admin/broadcasts', query: { tab: 'system' } }">系统消息</router-link>
           <router-link v-if="auth.isRoot" class="btn-primary" :to="{ path: '/admin/broadcasts', query: { tab: 'email' } }">邮件群发</router-link>
           <button class="btn-secondary inline-flex items-center gap-1.5" type="button" title="刷新管理数据" @click="load"><ArrowPathIcon class="h-4 w-4" aria-hidden="true" />刷新</button>

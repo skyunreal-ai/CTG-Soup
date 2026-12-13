@@ -65,6 +65,10 @@
             <h3 class="dev-section-title">当前状态</h3>
             <div class="dev-status">
               <div class="dev-status-row">
+                <span class="dev-label">版本</span>
+                <span class="dev-value dev-version">v{{ appVersion }}</span>
+              </div>
+              <div class="dev-status-row">
                 <span class="dev-label">节气</span>
                 <span class="dev-value">{{ currentTerm || '—' }}</span>
               </div>
@@ -118,6 +122,9 @@
 import { computed, ref } from 'vue'
 import type { Season } from '@/utils/solarTerms'
 import { SEASON_NAMES, SEASON_COLORS } from '@/utils/solarTerms'
+import { APP_VERSION } from '@/version'
+
+const appVersion = APP_VERSION
 
 const props = defineProps<{
   forcedSeason: Season | null
@@ -351,6 +358,12 @@ function setPeriod(p: string | null) {
 
 .dev-label {
   color: #6b7280;
+}
+
+.dev-version {
+  font-family: 'JetBrains Mono', 'SFMono-Regular', Menlo, monospace;
+  font-size: 0.75rem;
+  color: #38bdf8;
 }
 
 .dev-value {

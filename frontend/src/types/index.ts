@@ -262,6 +262,8 @@ export interface Comment {
   parent_id?: number | null
   created_at: string
   mentions: MentionRef[]
+  like_count?: number
+  liked?: boolean
   replies?: Comment[]
 }
 

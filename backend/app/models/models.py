@@ -989,3 +989,24 @@ class SurveyAnswer(SQLModel, table=True):
     )
     answer_rating: Optional[int] = Field(default=None, ge=1, le=5)
     created_at: datetime = Field(default_factory=datetime.utcnow)
+
+class LtdaPage(SQLModel, table=True):
+    """小乌龟侦探社（LTDA）镜像页面。"""
+    __tablename__ = "ltda_pages"
+
+    id: Optional[int] = Field(default=None, primary_key=True)
+    slug: str = Field(unique=True, index=True, max_length=120)
+    section: str = Field(default="soup", index=True, max_length=32)
+    title: str = Field(max_length=300)
+    html_full: str = Field(default="", sa_column=Column(Text, nullable=False))
+    html_reading: str = Field(default="", sa_column=Column(Text, nullable=False))
+    excerpt: str = Field(default="", max_length=500)
+    author: str = Field(default="", max_length=120)
+    tags: str = Field(default="", max_length=500)
+    rating_stars: Optional[float] = Field(default=None)
+    rating_votes: int = Field(default=0)
+    published: bool = Field(default=True, index=True)
+    source_url: str = Field(default="", max_length=500)
+    content_hash: str = Field(default="", max_length=64)
+    fetched_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)

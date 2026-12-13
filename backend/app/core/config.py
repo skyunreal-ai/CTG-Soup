@@ -107,12 +107,13 @@ class Settings(BaseSettings):
     MAX_UPLOAD_BYTES: int = 5 * 1024 * 1024
 
     # OTA 更新
-    GITHUB_REPOSITORY: str = "svila-ylym/CTG-Soup"
+    GITHUB_REPOSITORY: str = "skyunreal-ai/CTG-Soup"
     GITHUB_API_URL: str = "https://api.github.com"
     GITHUB_API_TOKEN: Optional[SecretStr] = None
     GITHUB_RELEASE_CACHE_SECONDS: int = Field(default=300, ge=0, le=86400)
     GITHUB_API_TIMEOUT_SECONDS: float = Field(default=10.0, gt=0, le=60)
     UPDATE_SCRIPT_PATH: Optional[str] = None
+    LTDA_SYNC_TOKEN: Optional[str] = None
     UPDATE_REPOSITORY_PATH: Optional[str] = None
     UPDATE_LOG_DIR: str = "private-storage/update-logs"
     UPDATE_RESTART_COMMAND: Optional[str] = None

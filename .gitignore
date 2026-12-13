@@ -1,38 +1,13 @@
-```gitignore
-# Python cache
+node_modules/
+dist/
 __pycache__/
 *.pyc
-*.pyo
-*.pyd
-
-# Dependencies
-frontend/node_modules/
-frontend/dist/
-frontend/*.tsbuildinfo
-frontend/test-results/
-frontend/playwright-report/
-backend/test-data/
 .venv/
-.worktrees/
-
-# Environment variables
+venv/
 .env
-.env.local
-.env.*
-
-# Logs
-*.log
-
-# Coverage
-.coverage
-htmlcov/
-coverage/
-
-# IDE
-.vscode/
-.idea/
-
-# OS
+*.db
+*.sqlite3
+storage/
+private-storage/
 .DS_Store
-Thumbs.db
-```
+*.bak*

@@ -125,6 +125,9 @@ export const soupApi = {
     })
   },
 
+  likeComment(id: number, commentId: number) {
+    return http.post<{ liked: boolean; like_count: number }>(`/turtle-soups/${id}/comments/${commentId}/like`).then((r) => r.data)
+  },
   deleteComment(id: number, commentId: number) {
     return http.delete(`/turtle-soups/${id}/comments/${commentId}`)
   },

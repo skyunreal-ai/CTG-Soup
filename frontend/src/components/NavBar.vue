@@ -248,6 +248,7 @@ import {
   ArrowRightOnRectangleIcon,
   Bars3Icon,
   BellIcon,
+  BookOpenIcon,
   ChatBubbleLeftRightIcon,
   Cog6ToothIcon,
   HomeIcon,
@@ -284,6 +285,7 @@ const mobileOpen = ref(false)
 const mobileMenuButton = ref<HTMLButtonElement | null>(null)
 const mobileCloseButton = ref<HTMLButtonElement | null>(null)
 let previousBodyOverflow = ''
+let bodyScrollLockY = 0
 
 const browseLinks = [
   { path: '/', label: '首页', icon: HomeIcon },
@@ -292,6 +294,7 @@ const browseLinks = [
   { path: '/hall-of-fame', label: '殿堂', icon: SparklesIcon },
   { path: '/posts', label: '公告', icon: RectangleStackIcon },
   { path: '/competitions', label: '比赛', icon: SparklesIcon },
+  { path: '/ltda', label: 'LTDA', icon: BookOpenIcon },
 ]
 
 const userInitial = computed(() => Array.from(authStore.user?.nickname || '')[0]?.toUpperCase() || 'U')
@@ -364,12 +367,24 @@ watch(
 
 watch(mobileOpen, async (open) => {
   if (open) {
+    bodyScrollLockY = window.scrollY
     previousBodyOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    document.body.style.position = 'fixed'
+    document.body.style.top = '-' + bodyScrollLockY + 'px'
+    document.body.style.left = '0'
+    document.body.style.right = '0'
+    document.body.style.width = '100%'
     await nextTick()
     mobileCloseButton.value?.focus()
   } else {
     document.body.style.overflow = previousBodyOverflow
+    document.body.style.position = ''
+    document.body.style.top = ''
+    document.body.style.left = ''
+    document.body.style.right = ''
+    document.body.style.width = ''
+    window.scrollTo(0, bodyScrollLockY)
     await nextTick()
     mobileMenuButton.value?.focus()
   }
@@ -400,6 +415,11 @@ onUnmounted(() => {
   window.removeEventListener('keydown', closeOnEscape)
   window.removeEventListener('themechange', syncThemeState)
   document.body.style.overflow = previousBodyOverflow
+  document.body.style.position = ''
+  document.body.style.top = ''
+  document.body.style.left = ''
+  document.body.style.right = ''
+  document.body.style.width = ''
   unreadStore.stopPolling()
   chatStore.disconnect()
 })

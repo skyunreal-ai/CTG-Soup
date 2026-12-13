@@ -136,6 +136,30 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '比赛详情' },
   },
   {
+    path: '/ltda',
+    name: 'LtdaHome',
+    component: () => import('@/views/ltda/LtdaListView.vue'),
+    meta: { title: 'LTDA 海龟汤鉴赏' },
+  },
+  {
+    path: '/competitions/ltda/:slug',
+    name: 'LtdaCompetition',
+    component: () => import('@/views/ltda/LtdaDetailView.vue'),
+    meta: { title: 'LTDA 比赛' },
+  },
+  {
+    path: '/ltda/:slug',
+    name: 'LtdaDetail',
+    component: () => import('@/views/ltda/LtdaDetailView.vue'),
+    meta: { title: 'LTDA 汤页' },
+  },
+  {
+    path: '/admin/ltda',
+    name: 'AdminLtda',
+    component: () => import('@/views/admin/AdminLtdaView.vue'),
+    meta: { title: 'LTDA 镜像管理', requiresAuth: true, requiresAdmin: true },
+  },
+  {
     path: '/profile/:uid',
     name: 'Profile',
     component: () => import('@/views/ProfileView.vue'),
@@ -252,6 +276,17 @@ router.beforeEach(async (to, _from, next) => {
   }
   
   next()
+})
+
+// 蓝绿发布后旧页签引用的 chunk 可能已被替换，命中加载失败时自动整页刷新一次
+router.onError((error, to) => {
+  const msg = String((error as unknown as { message?: string })?.message || error)
+  if (!/Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(msg)) return
+  const key = 'ctg-chunk-reload'
+  const last = Number(sessionStorage.getItem(key) || 0)
+  if (Date.now() - last < 10000) return
+  sessionStorage.setItem(key, String(Date.now()))
+  window.location.assign(to.fullPath || window.location.href)
 })
 
 export default router
